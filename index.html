@@ -166,6 +166,8 @@ p{margin:0}a{color:inherit}button,input,select{font:inherit;color:inherit}button
 .mbtn{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .mbtn .btn{flex:1 1 auto;min-height:42px;font-size:14px}
 .mecho{margin-top:6px}
+.hint.latnote{margin-top:10px;padding:8px 10px;border-left:3px solid var(--brassF);border-radius:0 8px 8px 0;background:var(--soft);color:var(--ink);max-width:none}
+.frow output{min-width:58px;font-size:13px;color:var(--mute);text-align:right}
 .pads{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
 .pad{min-height:64px;padding:6px 4px;border-radius:12px;border:2px solid;background:var(--panel);line-height:1.2}
 .pad b{display:block;font-size:14px}.pad span{display:block;font-size:11.5px;color:var(--mute)}
@@ -394,6 +396,9 @@ p{margin:0}a{color:inherit}button,input,select{font:inherit;color:inherit}button
     <h2>Ayarlar</h2>
     <div class="frow"><label for="vol">Davul sesi</label><input id="vol" type="range" min="0" max="100" step="1"></div>
     <div class="frow"><label for="vsrc">Anlatım sesi</label><select id="vsrc"><option value="rec">Kayıtlı anlatım (önerilen)</option><option value="dev">Cihazın kendi sesi</option></select></div>
+    <div class="frow"><label for="xlat">Ek ses gecikmesi</label><input id="xlat" type="range" min="0" max="400" step="10"><output id="xlatOut" for="xlat"></output></div>
+    <p class="hint">Bluetooth kulaklıkta ses geç gelir. Program cihazın bildirdiği gecikmeyi kendisi hesaba katar ve görüntüyü ona göre kaydırır. Gösterimlerde ses yine de görüntüden sonra geliyorsa metronomu çalıştır, ışıkla tık aynı ana gelene kadar bu ayarı artır. Kablolu kulaklıkta ve telefonun hoparlöründe sıfırda bırak. Bastığın tuşun sesindeki gecikmeyi hiçbir ayar gideremez.</p>
+    <p class="hint latnote" hidden></p>
     <div class="frow"><button class="btn" id="rst">İlerlemeyi sıfırla</button><span id="rstNote" style="font-size:13.5px;color:var(--mute)"></span></div>
     <p style="margin-top:10px">Kayıtlı anlatım bilgisayar sesiyle hazırlandı ve programın yanındaki ses dosyalarından çalar. Dosyalar yüklenemezse program cihazın kendi sesine geçer; o ses Türkçe okumuyorsa telefonun ayarlarındaki “Metin okuma çıkışı” bölümünden Türkçe ses verisini yükle. Hiç ses olmasa da anlatım altyazı olarak akar. iPhone'da ses yoksa telefonun yanındaki sessiz anahtarını aç. İlerlemen bu cihazın tarayıcısında saklanır.</p>
   </div>
@@ -456,7 +461,7 @@ var PADKEY={K:'A',S:'S',E:'D',R:'W',C:'E',H:'J',P:'K',O:'L',X:'U',D:'I',T3:'V',T
 var CODEKEY={KeyA:'K',KeyS:'S',KeyD:'E',KeyW:'R',KeyE:'C',KeyJ:'H',KeyK:'P',KeyL:'O',KeyU:'X',KeyI:'D',KeyV:'T3',KeyB:'T2',KeyN:'T1'};
 
 /* ---------- ses motoru ---------- */
-var AU={ctx:null,out:null,nb:null,oh:null,lat:0};
+var AU={ctx:null,out:null,nb:null,oh:null,lat:0,extra:0,shown:0};
 function actx(){
   if(!AU.ctx){
     var C=window.AudioContext||window.webkitAudioContext; if(!C) return null;
@@ -468,7 +473,7 @@ function actx(){
     g.connect(cmp); cmp.connect(c.destination); AU.out=g;
     var n=Math.floor(c.sampleRate*1.5), b=c.createBuffer(1,n,c.sampleRate), d=b.getChannelData(0);
     for(var i=0;i<n;i++) d[i]=Math.random()*2-1;
-    AU.nb=b; AU.lat=c.outputLatency||c.baseLatency||0;
+    AU.nb=b; AU.lat=(+c.outputLatency||0)+(+c.baseLatency||0);
   }
   if(AU.ctx.state!=='running'){var p=AU.ctx.resume(); if(p&&p.catch) p.catch(function(){});}
   return AU.ctx;
@@ -960,14 +965,30 @@ function check(){
 window.__check=check;
 
 /* ---------- çalma motoru ---------- */
-var PL={on:false,les:null,bpm:80,mode:'listen',hand:'B',metro:true,cin:false,dum:false,sub:false,fixed:false,onEnd:null,bar:0,step:0,next:0,loops:0,max:Infinity,reps:4,endAt:0,phase:'play',vis:[],exp:[],raw:[],adj:0,taps:0,sc:null,timer:0,raf:0,ui:null};
+var PL={on:false,les:null,bpm:80,mode:'listen',hand:'B',metro:true,cin:false,dum:false,sub:false,fixed:false,onEnd:null,bar:0,step:0,next:0,loops:0,max:Infinity,reps:4,endAt:0,phase:'play',vis:[],exp:[],all:[],tl:[],adj:0,taps:0,tk:0,timer:0,raf:0,ui:null};
 function barDur(les,bpm){return les.sig[0]*8/les.sig[1]/(les.bu||2)*60/bpm;}
+/* ses gecikmesi: hoparlörde birkaç milisaniye, Bluetooth kulaklıkta çeyrek saniyeyi bulur.
+   Görüntü ve puan, sesin kulağa vardığı ana göre kaydırılır. */
 var SRC='t';
-function baseLat(){
-  var v=SRC==='m'?S.latM:S.lat;
-  return v==null?(AU.lat+(SRC==='m'?0.03:(('ontouchstart' in window)?0.05:0.025))):v;
+function readLat(){
+  var c=AU.ctx; if(!c) return 0;
+  return clamp((+c.outputLatency||0)+(+c.baseLatency||0),0,0.7);
 }
-function comp(){return baseLat()+PL.adj;}
+function hearLat(){return clamp((AU.lat||0)+(AU.extra||0)+(S.xlat||0)/1000,0,0.9);}
+function visLat(){return Math.max(0,hearLat()-0.025);}
+function inLat(){
+  var v=SRC==='m'?S.inM:S.inT;
+  return v==null?(SRC==='m'?0.03:(('ontouchstart' in window)?0.05:0.025)):v;
+}
+function comp(){return hearLat()+inLat()+PL.adj;}
+function latPoll(force){
+  var v=readLat();
+  if(v>0){
+    if(AU.lat&&Math.abs(v-AU.lat)>0.08) AU.extra=0;
+    AU.lat=(force||!AU.lat||Math.abs(v-AU.lat)>0.08)?v:AU.lat+(v-AU.lat)*0.4;
+  }
+  if(Math.abs(hearLat()-(AU.shown||0))>0.02){AU.shown=hearLat();latUI();}
+}
 function curWin(){
   var les=PL.les,m=1; if(!les) return 0.15;
   for(var k in les.parts){m=Math.min(m,barDur(les,PL.bpm)/les.parts[k].steps);}
@@ -994,9 +1015,9 @@ function start(les,opt){
   stop();
   PL.les=les;PL.mode='listen';PL.hand='B';PL.dum=false;PL.sub=false;PL.fixed=false;PL.onEnd=null;PL.max=Infinity;PL.reps=4;PL.metro=true;PL.cin=false;PL.ui=null;
   for(var k in opt) PL[k]=opt[k];
-  PL.on=true;PL.bar=0;PL.step=0;PL.loops=0;PL.vis=[];PL.exp=[];PL.raw=[];PL.adj=0;PL.taps=0;PL.endAt=0;
-  PL.sc={n:0,p:0,g:0,o:0,m:0,x:0};
+  PL.on=true;PL.bar=0;PL.step=0;PL.loops=0;PL.vis=[];PL.exp=[];PL.all=[];PL.tl=[];PL.adj=0;PL.taps=0;PL.tk=0;PL.endAt=0;
   PL.phase=PL.cin?'count':'play';
+  latPoll(true);
   PL.next=c.currentTime+0.14;
   PL.timer=setInterval(tick,25);tick();
   PL.raf=requestAnimationFrame(frame);
@@ -1012,8 +1033,9 @@ function stop(){
 }
 function tick(){
   var c=AU.ctx; if(!PL.on||!c) return;
+  if((++PL.tk%20)===0) latPoll(false);
   while(PL.on&&!PL.endAt&&PL.next<c.currentTime+0.13) sched();
-  if(PL.endAt&&c.currentTime>PL.endAt+0.3) finish();
+  if(PL.endAt&&c.currentTime>PL.endAt+0.3+hearLat()) finish();
 }
 function sched(){
   var les=PL.les,t=PL.next,p,sd,gi;
@@ -1025,7 +1047,7 @@ function sched(){
     return;
   }
   var key=les.seq[PL.bar];p=les.parts[key];sd=barDur(les,PL.bpm)/p.steps;gi=p.gs[PL.step];
-  var solo=PL.mode==='solo',hits=stepHits(p,PL.step,PL.dum),i,h;
+  var solo=PL.mode==='solo',hits=stepHits(p,PL.step,PL.dum),i,h,e;
   if(PL.metro||solo){if(gi>=0)click(t,gi===0);else if(PL.sub)subtick(t);}
   for(i=0;i<hits.length;i++){
     h=hits[i];
@@ -1035,7 +1057,7 @@ function sched(){
     }
     h.mine=PL.mode!=='listen'&&(PL.hand==='B'||PL.hand===h.hand);
     if(!(solo&&h.mine)) SND[h.id](t,h.gh?0.3:(h.ac?1:0.78));
-    if(h.mine){PL.exp.push({t:t,f:INS[h.id].f,key:key,row:h.id,step:PL.step,hit:0,miss:0});PL.sc.n++;}
+    if(h.mine){e={t:t,f:INS[h.id].f,key:key,row:h.id,step:PL.step,hit:0,miss:0};PL.exp.push(e);PL.all.push(e);}
   }
   PL.vis.push({t:t,key:key,step:PL.step,bar:PL.bar,gi:gi,lab:p.cnt[PL.step],hits:hits,first:PL.step===0});
   PL.next+=sd;
@@ -1045,8 +1067,9 @@ function sched(){
       PL.bar=0;PL.loops++;
       if(PL.loops>=PL.max){
         if(PL.fixed||PL.taps>0) PL.endAt=PL.next;
-        else{PL.max+=PL.reps;PL.exp=[];PL.sc={n:0,p:0,g:0,o:0,m:0,x:0};}
+        else{PL.max+=PL.reps;PL.exp=[];PL.all=[];PL.tl=[];}
       }
+      if(PL.max===Infinity&&PL.all.length>400){PL.all=PL.all.slice(-200);PL.tl=PL.tl.slice(-200);}
     }
   }
 }
@@ -1071,24 +1094,74 @@ function future(hor){
 function frame(){
   PL.raf=requestAnimationFrame(frame);
   var c=AU.ctx; if(!c||!PL.on) return;
-  var now=c.currentTime-AU.lat*0.5;
+  var now=c.currentTime-visLat();
   while(PL.vis.length&&PL.vis[0].t<=now){var ev=PL.vis.shift();if(PL.ui&&PL.ui.step)PL.ui.step(ev);}
   if(PL.ui&&PL.ui.draw) PL.ui.draw(now);
   if(PL.mode!=='listen'){
     var lim=c.currentTime-comp()-curWin();
-    for(var i=0;i<PL.exp.length;i++){var e=PL.exp[i];if(!e.hit&&!e.miss&&e.t<lim){e.miss=1;PL.sc.m++;if(PL.ui&&PL.ui.mark)PL.ui.mark(e,'m');}}
+    for(var i=0;i<PL.exp.length;i++){var e=PL.exp[i];if(!e.hit&&!e.miss&&e.t<lim){e.miss=1;if(PL.ui&&PL.ui.mark)PL.ui.mark(e,'m');}}
     if(PL.exp.length>600) PL.exp=PL.exp.filter(function(e){return !e.hit&&!e.miss;});
   }
 }
+/* vuruşlarla beklenen notalar arasındaki sabit kaymayı bulur; böylece ses ne kadar geç gelirse gelsin puan doğru çıkar */
+function fitOffset(T,E,prior){
+  var best=null,d,i,j,n,m,a,x,r,rs=[];
+  if(T.length<3||!E.length) return null;
+  for(d=-0.08;d<=0.6501;d+=0.01){
+    n=0;
+    for(i=0;i<T.length;i++){
+      m=1;
+      for(j=0;j<E.length;j++){if(E[j].f===T[i].f){a=Math.abs(T[i].t-d-E[j].t);if(a<m)m=a;}}
+      if(m<=0.045)n++;
+    }
+    x=n-Math.abs(d-prior)*2;
+    if(!best||x>best.x){best={d:d,n:n,x:x};}
+  }
+  for(i=0;i<T.length;i++){
+    m=1;a=0;
+    for(j=0;j<E.length;j++){if(E[j].f===T[i].f){r=T[i].t-E[j].t;if(Math.abs(r-best.d)<m){m=Math.abs(r-best.d);a=r;}}}
+    if(m<=0.06)rs.push(a);
+  }
+  best.dm=rs.length?median(rs):best.d;
+  return best;
+}
+function relock(){
+  var T=PL.tl.slice(-24),prior=hearLat()+inLat(),b=fitOffset(T,PL.all,prior);
+  if(b&&b.n>=Math.max(3,T.length*0.55)) PL.adj=clamp(b.dm-prior,-0.15,0.7);
+}
+function gradeRun(){
+  var E=PL.all,T=PL.tl,prior=hearLat()+inLat(),b=fitOffset(T,E,prior),d=(b&&b.n>=3)?b.dm:prior+PL.adj;
+  var W=curWin(),sc={n:E.length,p:0,g:0,o:0,m:0,x:0},used=[],raw=[],i,j,bj,bd,a;
+  for(i=0;i<T.length;i++){
+    bj=-1;bd=W;
+    for(j=0;j<E.length;j++){
+      if(used[j]||E[j].f!==T[i].f) continue;
+      a=Math.abs(T[i].t-d-E[j].t);
+      if(a<=bd){bd=a;bj=j;}
+    }
+    if(bj<0){sc.x++;continue;}
+    used[bj]=1;raw.push(T[i].t-E[bj].t);
+    if(bd<=0.05)sc.p++;else if(bd<=0.1)sc.g++;else sc.o++;
+  }
+  sc.m=sc.n-sc.p-sc.g-sc.o;
+  return {sc:sc,d:d,raw:raw};
+}
+/* bir turdan öğrenilen: dokunma/klavye gecikmesi, ya da cihazın bildirmediği ses gecikmesi */
+function learnLat(r){
+  if(r.raw.length<6||r.sc.p+r.sc.g<0.6*r.sc.n) return;
+  var obs=median(r.raw)-hearLat(),key=SRC==='m'?'inM':'inT';
+  if(obs>0.16){AU.extra=clamp((AU.extra||0)+obs-inLat(),0,0.6);AU.shown=hearLat();latUI();}
+  else if(obs>=-0.02){S[key]=clamp(0.5*inLat()+0.5*Math.max(0,obs),0,0.14);}
+  else if(AU.extra){AU.extra=Math.max(0,AU.extra+obs-inLat());AU.shown=hearLat();latUI();}
+}
 function finish(){
-  var sc=PL.sc,ui=PL.ui,les=PL.les,raw=PL.raw,taps=PL.taps,mode=PL.mode,cb=PL.onEnd;
-  for(var i=0;i<PL.exp.length;i++){var e=PL.exp[i];if(!e.hit&&!e.miss)sc.m++;}
+  var ui=PL.ui,les=PL.les,mode=PL.mode,cb=PL.onEnd,r=null;
+  if(mode!=='listen'&&PL.taps&&PL.all.length) r=gradeRun();
   stop();
-  if(mode!=='listen'&&taps&&sc.n){
-    if(raw.length>=4){var md=median(raw);sc.p=0;sc.g=0;sc.o=0;raw.forEach(function(x){var a=Math.abs(x-md);if(a<=0.05)sc.p++;else if(a<=0.1)sc.g++;else sc.o++;});}
-    var acc=clamp((sc.p+0.75*sc.g+0.4*sc.o)/(sc.n+0.5*sc.x),0,1);
+  if(r){
+    var sc=r.sc,acc=clamp((sc.p+0.75*sc.g+0.4*sc.o)/(sc.n+0.5*sc.x),0,1);
     var stars=acc>=0.9?3:(acc>=0.75?2:(acc>=0.55?1:0));
-    if(raw.length>=6){S[SRC==='m'?'latM':'lat']=clamp(0.5*baseLat()+0.5*median(raw),0,0.3);}
+    learnLat(r);
     if(les&&LES[les.id]){if(stars>(S.stars[les.id]||0))S.stars[les.id]=stars;if(stars>=1)S.done[les.id]=1;}
     save();
     if(ui&&ui.result) ui.result({acc:acc,stars:stars,sc:sc});
@@ -1106,17 +1179,16 @@ function tap(id,ev,vel,src){
   if(ins){lightKey(ins.m,ins.h);flashPad(id);}
   if(!ins||!PL.on||PL.mode==='listen'||PL.phase==='count'||PL.dum) return;
   PL.taps++;
+  if(PL.tl.length<3000) PL.tl.push({t:t,f:ins.f});
+  if(PL.taps===4||PL.taps%6===0) relock();
   var cp=comp(),win=curWin(),best=null,bd=1e9;
   for(var i=0;i<PL.exp.length;i++){
-    var e=PL.exp[i]; if(e.hit||e.miss||e.f!==ins.f) continue;
+    var e=PL.exp[i]; if(e.hit||e.f!==ins.f) continue;
     var dd=Math.abs(t-cp-e.t); if(dd<bd&&dd<=win){bd=dd;best=e;}
   }
-  if(!best){PL.sc.x++;return;}
-  best.hit=1;
-  var rw=t-best.t;PL.raw.push(rw);
-  if(PL.raw.length>=5){PL.adj=clamp(median(PL.raw.slice(-14))-baseLat(),-0.12,0.22);}
-  var off=rw-comp(),ad=Math.abs(off),gr=ad<=0.05?'p':(ad<=0.1?'g':'o');
-  PL.sc[gr]++;
+  if(!best) return;
+  best.hit=1;best.miss=0;
+  var off=t-best.t-cp,ad=Math.abs(off),gr=ad<=0.05?'p':(ad<=0.1?'g':'o');
   if(PL.ui&&PL.ui.mark) PL.ui.mark(best,gr,off);
 }
 
@@ -1583,6 +1655,20 @@ function midiNote(note,vel,ev){
 window.__ble=function(arr){var out=[];bleParse(new DataView(new Uint8Array(arr).buffer),function(a,b,c){out.push([a,b,c]);});return out;};
 window.__midi=function(note,vel){midiNote(note,vel||100,null);};
 window.__spk=spk;
+/* ses geç geliyorsa (Bluetooth kulaklık, hoparlör) kullanıcıya söyle */
+function latText(){
+  var v=hearLat();
+  if(v<0.12) return '';
+  return 'Ses yaklaşık '+v.toFixed(2).replace('.',',')+' saniye geç geliyor; Bluetooth kulaklık ve Bluetooth hoparlör böyle yapar. Görüntü ve puan buna göre kaydırıldı. Bastığın tuşun sesi yine de geç duyulur: çalarken kablolu kulaklık ya da telefonun kendi hoparlörünü kullan.';
+}
+function latUI(){
+  var t=latText(),o=$('#xlatOut');
+  $$('.latnote').forEach(function(e){e.textContent=t;e.hidden=!t;});
+  if(o) o.textContent='+'+(S.xlat||0)+' ms';
+  if(t&&!AU.told){AU.told=true;toast('Ses geç geliyor (Bluetooth kulaklık?). Görüntü buna göre kaydırıldı.');}
+  else if(!t) AU.told=false;
+  subInfo();
+}
 /* çalarken ekran kararmasın */
 var WL=null,WLq=false,WLbad=0;
 function wakeSync(){
@@ -1672,7 +1758,8 @@ function showLesson(id){
     kbHTML(36,52,{used:used,fingers:les.m<=1})+
     '<div class="zones"><span class="L" style="left:0;width:30%">SOL EL</span><span class="R" style="left:30%;width:40%">SAĞ EL</span></div></div>'+
     '<p class="vcap" id="vCap" aria-live="polite"></p>'+
-    '<ol class="vch" id="vChips" aria-label="Video bölümleri"'+(VP.segs.length>1?'':' hidden')+'>'+VP.segs.map(function(s,i){return '<li><button data-seg="'+i+'">'+(i+1)+' · '+s.t+'</button></li>';}).join('')+'</ol></section>';
+    '<ol class="vch" id="vChips" aria-label="Video bölümleri"'+(VP.segs.length>1?'':' hidden')+'>'+VP.segs.map(function(s,i){return '<li><button data-seg="'+i+'">'+(i+1)+' · '+s.t+'</button></li>';}).join('')+'</ol></section>'+
+    '<p class="hint latnote" hidden></p>';
   if(les.w==='quiz') h+='<div class="quiz" id="quiz"><p id="qText">Videodan sonra dene: program sekiz tuş sorar. Yukarıdaki klavyeden ya da bağladığın klavyeden yanıtla.</p><button class="btn pri" id="qBtn">Alıştırmayı başlat</button></div>';
   if(hasP){
     var pads=usedIns(les);
@@ -1712,7 +1799,7 @@ function showLesson(id){
   LS.grids=indexGrids(v);LS.last=null;
   setDone();cap(les.g);
   if(hasP){setBpm(LS.bpm,true);applyHand();}
-  laneInit();drawIdle();vpUI();midiUI();narPreload(les);
+  laneInit();drawIdle();vpUI();midiUI();latUI();narPreload(les);
 }
 function setDone(){var b=$('#bDone');if(b&&cur)b.textContent=S.done[cur.id]?'✓ Tamamlandı (geri al)':'Tamamlandı olarak işaretle';}
 function segBpm(){
@@ -1739,6 +1826,7 @@ function subInfo(extra){
   if(PL.on&&PL.ui===LU&&cur.parts) a.push('tempo '+PL.bpm);
   if(PL.on&&PL.ui===LU&&LS.extra) a.push(LS.extra);
   if(MD.dev||MD.n) a.push('klavye bağlı');
+  if(hearLat()>=0.12) a.push('ses '+hearLat().toFixed(2).replace('.',',')+' sn geç');
   el.textContent=a.join(' · ');
 }
 function applyHand(){
@@ -2022,8 +2110,9 @@ function renderTools(){
   $('#mapKb').innerHTML=kbHTML(36,59,{});
   $('#midiTool').innerHTML=midiBoxHTML();
   $('#vsrc').value=S.vsrc==='dev'?'dev':'rec';
+  $('#xlat').value=S.xlat||0;
   $('#vol').value=Math.round(S.vol*100);
-  metPills();midiUI();
+  metPills();midiUI();latUI();
 }
 
 /* ---------- yönlendirme ---------- */
@@ -2084,7 +2173,7 @@ document.addEventListener('click',function(ev){
   if(id==='metBtn'){if(metOn)stop();else metStart();return;}
   if(id==='tapBtn') return;
   if(id==='rst'){
-    if(b.getAttribute('data-arm')){S.done={};S.stars={};S.bpm={};S.last=null;S.lat=null;S.latM=null;save();b.removeAttribute('data-arm');b.textContent='İlerlemeyi sıfırla';$('#rstNote').textContent='Sıfırlandı.';route();}
+    if(b.getAttribute('data-arm')){S.done={};S.stars={};S.bpm={};S.last=null;S.inT=null;S.inM=null;save();b.removeAttribute('data-arm');b.textContent='İlerlemeyi sıfırla';$('#rstNote').textContent='Sıfırlandı.';route();}
     else{b.setAttribute('data-arm','1');b.textContent='Emin misin? Tekrar dokun';$('#rstNote').textContent='Tamamlanan dersler ve yıldızlar silinir.';setTimeout(function(){b.removeAttribute('data-arm');b.textContent='İlerlemeyi sıfırla';},5000);}
     return;
   }
@@ -2115,6 +2204,7 @@ document.addEventListener('input',function(ev){
   var t=ev.target;
   if(t.id==='bRange') setBpm(+t.value);
   else if(t.id==='vol'){S.vol=t.value/100;save();if(AU.out)AU.out.gain.value=S.vol;}
+  else if(t.id==='xlat'){S.xlat=+t.value||0;save();AU.shown=hearLat();latUI();}
 });
 var tapBtn=$('#tapBtn');
 tapBtn.addEventListener('pointerdown',function(ev){
@@ -2145,7 +2235,10 @@ window.addEventListener('resize',function(){
   clearTimeout(rsT);
   rsT=setTimeout(function(){if(cur){laneInit();if(!PL.on)drawIdle();}},150);
 });
-window.__dbg={PL:PL,VP:VP,MD:MD,TT:TT,AU:AU,INS:INS,LS:LS,S:S,NV:NV,hsh:hsh,extra:RESMSG.concat([NOTAP])};
+try{
+  if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener('devicechange',function(){AU.extra=0;latPoll(true);AU.shown=hearLat();latUI();});
+}catch(e){}
+window.__dbg={PL:PL,VP:VP,MD:MD,TT:TT,AU:AU,INS:INS,LS:LS,S:S,NV:NV,hsh:hsh,hearLat:hearLat,visLat:visLat,extra:RESMSG.concat([NOTAP])};
 window.addEventListener('hashchange',route);
 route();
 })();
