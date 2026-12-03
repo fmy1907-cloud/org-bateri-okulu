@@ -1,0 +1,2154 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Org'da Bateri Okulu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+/* Plan: prova odası defteri + koyu video sahnesi. Soğuk kâğıt zemin, mürekkep metin, zil pirinci vurgu. Sol el kırmızı yuvarlak, sağ el mavi köşeli nota. Her ders bölüm bölüm oynayan sesli bir video: anlatım, tuşlar, düşen notalar, sıra sende. Altta yapışık oynat ve tempo çubuğu. */
+:root{--bg:#EEF1F4;--panel:#FFFFFF;--ink:#16202A;--mute:#5B6A78;--line:#D3DAE1;--soft:#E6EBF0;--hl:#FFEDB8;--brass:#8A6100;--brassF:#F2B632;--onBrass:#1A1304;--L:#CF4327;--R:#1670B3;--onHand:#FFFFFF;--ok:#1C8B4B;--bad:#C23B31;--kw:#FCFDFE;--kwt:#16202A;--kb:#18222C;--kbt:#F3F6F8;--disp:"Bricolage Grotesque","Avenir Next Condensed","Segoe UI",system-ui,sans-serif;--body:"IBM Plex Sans","Segoe UI",system-ui,-apple-system,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0F151B;--panel:#18212A;--ink:#E9EEF2;--mute:#97A5B1;--line:#2C3844;--soft:#222D38;--hl:#5A4612;--brass:#F2B632;--L:#FF7E61;--R:#63B6F2;--onHand:#0F151B;--ok:#4CC27E;--bad:#FF7468;--kw:#E2E7EC;--kwt:#10171D;--kb:#0A0F14;--kbt:#E9EEF2}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0F151B;--panel:#18212A;--ink:#E9EEF2;--mute:#97A5B1;--line:#2C3844;--soft:#222D38;--hl:#5A4612;--brass:#F2B632;--L:#FF7E61;--R:#63B6F2;--onHand:#0F151B;--ok:#4CC27E;--bad:#FF7468;--kw:#E2E7EC;--kwt:#10171D;--kb:#0A0F14;--kbt:#E9EEF2}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding:60px 0 90px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--body);font-variant-numeric:tabular-nums}
+h1,h2,h3{font-family:var(--disp);font-weight:800;line-height:1.1;margin:0;text-wrap:balance}
+p{margin:0}a{color:inherit}button,input,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--R);outline-offset:2px}
+.wrap{max-width:820px;margin:0 auto;padding:0 16px}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--brass)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-weight:600;text-decoration:none}
+.btn.pri{background:var(--brassF);border-color:var(--brassF);color:var(--onBrass)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--panel);border-bottom:1px solid var(--line)}
+.keys{height:12px;background-color:var(--kw);background-image:repeating-linear-gradient(90deg,transparent 0 8.5px,var(--kb) 8.5px 15.5px,transparent 15.5px 20.5px,var(--kb) 20.5px 27.5px,transparent 27.5px 44.5px,var(--kb) 44.5px 51.5px,transparent 51.5px 56.5px,var(--kb) 56.5px 63.5px,transparent 63.5px 68.5px,var(--kb) 68.5px 75.5px,transparent 75.5px 84px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding-top:14px;padding-bottom:12px}
+.logo{font-size:clamp(24px,6.4vw,34px);letter-spacing:-.01em}
+.prog{font-size:13px;color:var(--mute);white-space:nowrap;padding-bottom:3px}
+.prog b{font-family:var(--disp);font-size:20px;color:var(--ink)}
+.tabs{position:sticky;top:0;z-index:30;background:var(--panel);border-bottom:1px solid var(--line)}
+.tabs div{display:flex;gap:4px}
+.tabs a{flex:1;text-align:center;padding:11px 4px 9px;font-weight:600;font-size:14px;text-decoration:none;color:var(--mute);border-bottom:3px solid transparent}
+.tabs a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--brassF)}
+</style>
+<header class="top">
+  <div class="keys" aria-hidden="true"></div>
+  <div class="wrap brand">
+    <div><p class="eyebrow">Tuşlarla davul</p><h1 class="logo">Org'da Bateri Okulu</h1></div>
+    <p class="prog" id="prog"></p>
+  </div>
+</header>
+<nav class="tabs" aria-label="Bölümler"><div class="wrap">
+  <a href="#dersler" data-v="dersler">Dersler</a>
+  <a href="#ritimler" data-v="ritimler">Ritimler</a>
+  <a href="#sarkilar" data-v="sarkilar">Şarkılar</a>
+  <a href="#araclar" data-v="araclar">Araçlar</a>
+</div></nav>
+
+<main>
+
+<style>
+.view{padding-top:20px;padding-bottom:40px}
+.lead{font-size:17px;max-width:62ch}
+.how{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px;counter-reset:h}
+.how li{counter-increment:h;display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:baseline;font-size:15px;color:var(--mute)}
+.how li::before{content:counter(h);font-family:var(--disp);font-weight:800;font-size:20px;color:var(--brass)}
+.how b{color:var(--ink)}
+.cont{display:grid;gap:2px;margin:20px 0 6px;padding:14px 16px;border-radius:14px;background:var(--ink);color:var(--bg);text-decoration:none}
+.cont .eyebrow{color:var(--brassF)}
+.cont b{font-family:var(--disp);font-size:22px;line-height:1.15}
+.cont .go{font-size:14px;font-weight:600;margin-top:4px}
+.mod{margin-top:26px}
+.mod header{display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:center;padding-bottom:8px;border-bottom:2px solid var(--ink)}
+.mn{font-family:var(--disp);font-weight:800;font-size:34px;line-height:1}
+.mod h2{font-size:19px}
+.mod header p{font-size:13px;color:var(--mute)}
+.mp{font-size:13px;color:var(--mute)}
+.mod ul{list-style:none;margin:0;padding:0}
+.lr{display:grid;grid-template-columns:38px 1fr auto 44px;gap:10px;align-items:center;min-height:46px;padding:6px 0;border-bottom:1px solid var(--line);text-decoration:none}
+.ln{font-size:13px;color:var(--mute)}
+.lt{font-weight:500}
+.lr.dn .lt{color:var(--mute)}
+.sg{font-size:12px;font-weight:600;padding:2px 7px;border-radius:6px;background:var(--soft)}
+.sg.i{font-weight:400;color:var(--mute);background:none}
+.ls{font-size:13px;color:var(--brass);text-align:right;white-space:nowrap}
+.ck{font-style:normal;color:var(--ok);font-weight:600}
+</style>
+<section id="v-dersler" class="view wrap">
+  <p class="lead">Her ders kısa bir video gibi oynar: anlatımı dinler, düşen notaları ve yanan tuşları izler, sonra sayımla birlikte kendin çalarsın. Dersler 4/4'ten aksak ritimlere, ataklardan fill'lere doğru zorlaşır.</p>
+  <ol class="how">
+    <li><span><b>İzle.</b> Anlatım, tuşlar, yavaş gösterim ve tempoda gösterim sırayla oynar; istediğin bölüme atlarsın.</span></li>
+    <li><span><b>Çal.</b> “Sıra sende” bölümünde org'unda, bağladığın klavyede ya da ekrandaki tuşlarda çal.</span></li>
+    <li><span><b>Klavyeni bağla.</b> Bluetooth ya da USB MIDI klavyeyle çalınca davul sesini program verir, vuruşlarını puanlar.</span></li>
+  </ol>
+  <div id="cont"></div>
+  <div id="homeMidi"></div>
+  <div id="mods"></div>
+</section>
+
+<style>
+.crumb{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--mute)}
+.crumb a{font-weight:600;color:var(--ink);text-decoration:none}
+.lh{display:flex;gap:14px;align-items:center;margin-top:14px}
+.ts{display:grid;place-items:center;min-width:46px;padding:4px 6px;border:2px solid var(--ink);border-radius:8px;font-family:var(--disp);font-weight:800;font-size:22px;line-height:.95}
+.ts b{display:block}
+.lh h1{font-size:clamp(24px,6.5vw,34px)}
+.goal{margin-top:10px;font-size:17px;font-weight:500;max-width:62ch}
+/* video oynatıcı: her temada koyu sahne */
+.vp{position:relative;margin:16px -8px 0;padding:10px 8px 12px;border-radius:16px;border:1px solid #2C3844;background:#0E141A;color:#E9EEF2;--L:#FF7E61;--R:#63B6F2;--onHand:#0F151B;--mute:#97A5B1;--line:#2C3844;--soft:#1B242E;--hl:#5A4612;--ok:#4CC27E;--bad:#FF7468}
+.vtop{display:flex;align-items:center;gap:6px;min-height:40px}
+.vtop p{flex:1;min-width:0;font-size:12.5px;color:#97A5B1;line-height:1.25}
+.vtop p b{display:block;font-family:var(--disp);font-size:17px;color:#E9EEF2}
+.vtop button{flex:0 0 auto;width:44px;height:40px;border-radius:9px;border:1px solid #2C3844;background:#18212A;color:#E9EEF2;display:grid;place-items:center}
+.vtop svg{width:16px;height:16px;fill:currentColor}
+.vcount{display:flex;gap:4px;height:26px;margin-top:8px}
+.vcount i{border-radius:7px;background:#18212A;display:grid;place-items:center;font-style:normal;font-family:var(--disp);font-weight:800;font-size:14px;color:#97A5B1}
+.vcount i.on{background:var(--brassF);color:var(--onBrass)}
+.vkb{max-width:620px;margin:6px auto 0}
+.vlane{position:relative;height:150px;border-radius:8px 8px 0 0;background:#131B23;overflow:hidden}
+.vp.nolane .vlane{height:96px}
+.vp.txt .kb,.vp.txt .zones{display:none}
+.vp.txt .vlane{height:120px;border-radius:8px}
+.vlane canvas{position:absolute;left:0;top:0;width:100%;height:100%}
+.vbig{position:absolute;inset:0;display:grid;place-items:center;padding:0 12px;font-family:var(--disp);font-weight:800;font-size:44px;line-height:1.05;text-align:center;pointer-events:none;text-shadow:0 2px 14px #000}
+.vstart{position:absolute;inset:0;z-index:5;display:grid;place-items:center;border:0;background:rgba(14,20,26,.55);color:#fff}
+.vstart span{display:grid;place-items:center;width:76px;height:76px;border-radius:50%;background:var(--brassF);color:var(--onBrass)}
+.vstart svg{width:30px;height:30px;fill:currentColor;margin-left:5px}
+.vcap{min-height:64px;max-height:136px;overflow-y:auto;margin-top:10px;padding:9px 11px;border-radius:10px;background:#18212A;font-size:15px;line-height:1.42}
+.vch{position:relative;list-style:none;display:flex;gap:6px;overflow-x:auto;margin:10px 0 0;padding:0 0 2px}
+.vch li{flex:0 0 auto}
+.vch button{min-height:38px;padding:0 12px;border-radius:19px;border:1px solid #2C3844;background:#18212A;color:#97A5B1;font-size:13px;font-weight:600;white-space:nowrap}
+.vch button.dn{color:#E9EEF2}
+.vch button.on{background:var(--brassF);border-color:var(--brassF);color:var(--onBrass)}
+.kb{position:relative;height:132px;user-select:none;-webkit-user-select:none}
+.k{position:absolute;top:0;margin:0;padding:0 0 5px;border:1px solid var(--mute);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;touch-action:manipulation}
+.k.w{height:100%;background:var(--kw);color:var(--kwt);border-radius:0 0 7px 7px;z-index:1}
+.k.b{height:60%;background:var(--kb);color:var(--kbt);border-radius:0 0 5px 5px;z-index:2}
+.kd{writing-mode:vertical-rl;transform:rotate(180deg);font-size:9.5px;font-weight:600;letter-spacing:.04em;white-space:nowrap}
+.kn{font-size:9.5px;opacity:.65}
+.k.b .kn{display:none}
+.kf{display:grid;place-items:center;width:17px;height:17px;border-radius:50%;font-size:11px;font-weight:600;background:var(--brassF);color:var(--onBrass)}
+.k.off .kd,.k.off .kn{opacity:.3}
+.k.lit.L,.k.show.L{background:var(--L);color:var(--onHand)}
+.k.lit.R,.k.show.R{background:var(--R);color:var(--onHand)}
+.k.show{box-shadow:inset 0 0 0 3px var(--brassF)}
+.k.good{background:var(--ok);color:var(--onHand)}.k.wrong{background:var(--bad);color:var(--onHand)}
+.zones{position:relative;height:22px;margin-top:4px;font-size:10.5px;font-weight:600;letter-spacing:.08em}
+.zones span{position:absolute;top:0;text-align:center;padding-top:4px;border-top:3px solid}
+.zones .L{color:var(--L)}.zones .R{color:var(--R)}
+/* sıra sende */
+.prac{margin-top:20px}
+.prac h2,.tips h2,.sbox h2{font-size:18px;margin-bottom:8px}
+.seg{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--soft)}
+.seg button{flex:1;min-height:44px;padding:5px 4px;border:0;border-radius:9px;background:none;line-height:1.2}
+.seg button b{display:block;font-size:14px}
+.seg button span{display:block;font-size:11.5px;color:var(--mute)}
+.seg button.on{background:var(--panel);box-shadow:0 0 0 1px var(--line)}
+.row2{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin-top:8px}
+.seg.sm{flex:1 1 100%}.seg.sm button{font-size:14px;font-weight:600;min-height:38px}
+.chk{display:flex;align-items:center;gap:6px;font-size:14px;min-height:38px}
+.chk input{width:18px;height:18px;accent-color:var(--brass)}
+.hint{margin-top:8px;font-size:14px;color:var(--mute);max-width:62ch}
+.midi{margin-top:14px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel)}
+.mrow{display:flex;gap:8px;align-items:baseline;justify-content:space-between}
+.mrow b{font-family:var(--disp);font-size:17px}
+.mstat{font-size:13px;color:var(--mute);text-align:right}
+.mstat.ok{color:var(--ok);font-weight:600}
+.mbtn{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mbtn .btn{flex:1 1 auto;min-height:42px;font-size:14px}
+.mecho{margin-top:6px}
+.pads{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.pad{min-height:64px;padding:6px 4px;border-radius:12px;border:2px solid;background:var(--panel);line-height:1.2}
+.pad b{display:block;font-size:14px}.pad span{display:block;font-size:11.5px;color:var(--mute)}
+.pad kbd{display:none;font:600 11px var(--body);color:var(--mute)}
+.pad.L{border-color:var(--L)}.pad.R{border-color:var(--R)}
+.pad.hit.L{background:var(--L);color:var(--onHand)}.pad.hit.R{background:var(--R);color:var(--onHand)}
+.pad.hit span,.pad.hit kbd{color:inherit}
+.meter{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:11.5px;color:var(--mute)}
+.trk{position:relative;flex:1;height:8px;border-radius:4px;background:var(--soft)}
+.trk::before{content:"";position:absolute;left:50%;top:-3px;width:2px;height:14px;background:var(--mute)}
+.trk i{position:absolute;top:-2px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--ok);opacity:0}
+.res{margin-top:12px;padding:12px 14px;border-radius:12px;border:2px solid var(--brassF);background:var(--panel)}
+.res .st{font-size:26px;letter-spacing:.1em;color:var(--brass);line-height:1}
+.res p{font-size:14.5px;margin-top:4px}
+/* ders notu ve ızgara */
+.notes{margin-top:20px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.notes summary{padding:12px 14px;font-weight:600;cursor:pointer}
+.notes .in{padding:0 10px 12px}
+.prose{display:grid;gap:8px;max-width:65ch;margin:0 4px 12px}
+.prose p{font-size:15.5px}
+.prose a{font-weight:600}
+.form{list-style:none;display:flex;gap:4px;margin:0 0 8px;padding:0;overflow-x:auto}
+.form li{flex:1;min-width:64px;padding:5px 6px;border-radius:8px;background:var(--soft);font-size:11.5px;line-height:1.2;color:var(--mute)}
+.form li i{display:block;font-style:normal;font-family:var(--disp);font-weight:800;font-size:15px;color:var(--ink)}
+.form li.on{background:var(--hl);color:var(--ink)}
+.gf{margin:0 0 8px}
+.gf figcaption{font-size:12px;font-weight:600;color:var(--mute);margin:6px 0 2px}
+.grid{display:grid;gap:3px 2px;--lab:40px;--gsp:6px;align-items:center}
+.gl{font-size:10.5px;font-weight:600;color:var(--mute);white-space:nowrap;overflow:hidden}
+.gl span{display:none}
+.cn{font-size:10px;text-align:center;color:var(--mute);border-radius:3px;line-height:16px}
+.cn.b{color:var(--ink);font-weight:600;font-size:12px}
+.dm{height:17px;line-height:17px;font-size:9.5px;text-align:center;border-radius:3px;overflow:hidden;white-space:nowrap}
+.dm.D{background:var(--ink);color:var(--panel);font-weight:600}
+.dm.T{box-shadow:inset 0 0 0 1px var(--mute)}
+.dm.sm span{display:none}
+.c{height:22px;border-radius:4px;background:var(--soft);position:relative}
+.c.n::after{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(74%,15px);aspect-ratio:1}
+.c.L::after{background:var(--L);border-radius:50%}
+.c.R::after{background:var(--R);border-radius:2px}
+.c.gh::after{width:min(40%,8px);opacity:.8}
+.c.ac::after{outline:2px solid var(--ink);outline-offset:1px}
+.c.x::after{opacity:.22}
+.now{background:var(--hl)}
+.dm.D.now{background:var(--brassF);color:var(--onBrass)}
+.c.m-p,.c.m-g{box-shadow:0 0 0 2px var(--ok)}
+.c.m-o{box-shadow:0 0 0 2px var(--brassF)}
+.c.m-m{box-shadow:0 0 0 2px var(--bad)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:12px;color:var(--mute);margin:4px 0 0}
+.lg{display:inline-block;width:11px;height:11px;margin-right:5px;vertical-align:-1px;background:var(--mute)}
+.lg.L{background:var(--L);border-radius:50%}.lg.R{background:var(--R);border-radius:2px}
+.lg.gh{width:6px;height:6px;border-radius:50%;vertical-align:1px}.lg.ac{border-radius:50%;outline:2px solid var(--ink);outline-offset:1px}
+.tips,.sbox{margin-top:16px}
+.tips ul{margin:0;padding-left:18px;display:grid;gap:5px;font-size:15px;max-width:65ch}
+.sbox ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.sbox li{font-size:15px;padding:5px 0;border-bottom:1px solid var(--line)}
+.sbox li span{color:var(--mute);font-size:13px}
+.sbox a{font-weight:600}
+.lfoot{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.lfoot .btn{flex:1;min-width:150px}
+.quiz{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--soft)}
+.quiz p{font-size:15px;margin-bottom:8px}
+#v-ders{padding-bottom:0}
+.bar{position:sticky;bottom:0;z-index:20;display:flex;align-items:center;gap:10px;margin:22px -16px 0;padding:8px 16px calc(8px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line)}
+.play{display:flex;align-items:center;gap:8px;min-width:118px;min-height:48px;padding:0 16px;border:0;border-radius:24px;background:var(--brassF);color:var(--onBrass);font-weight:600;font-size:16px}
+.play svg{width:18px;height:18px;fill:currentColor}
+.play.on{background:var(--ink);color:var(--bg)}
+.tempo{display:flex;align-items:center;gap:2px}
+.tempo button{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--panel);font-size:22px;line-height:1}
+.bpm{min-width:54px;text-align:center;line-height:1.05}
+.bpm b{display:block;font-family:var(--disp);font-size:26px}
+.bpm span{font-size:10.5px;color:var(--mute)}
+#bRange{flex:1;min-width:0;display:none;accent-color:var(--brass)}
+.stat{flex:1;min-width:0;font-size:12.5px;color:var(--mute);text-align:right;line-height:1.25}
+@media (min-width:640px){
+  .vp{margin-left:0;margin-right:0;padding:16px}
+  .vlane{height:200px}.kb{height:150px}
+  .grid{--lab:112px;--gsp:10px;gap:4px 3px}
+  .gl b{display:none}.gl span{display:inline;font-size:12px}
+  .c{height:26px}.dm{font-size:11px}.dm.sm span{display:inline}
+  .pads{grid-template-columns:repeat(6,1fr)}.pad kbd{display:block}
+  #bRange{display:block}.stat{flex:0 0 auto}
+  .seg.sm{flex:1 1 auto;min-width:300px}
+  .bar{margin-left:0;margin-right:0;border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0}
+}
+</style>
+<section id="v-ders" class="view wrap" hidden></section>
+
+<style>
+.vh{font-size:clamp(24px,6vw,32px)}
+.sub{margin-top:6px;color:var(--mute);max-width:62ch;font-size:15px}
+.chips{display:flex;gap:6px;overflow-x:auto;margin:14px -16px 0;padding:2px 16px 6px}
+.chips button{flex:0 0 auto;min-height:36px;padding:0 13px;border-radius:18px;border:1px solid var(--line);background:var(--panel);font-size:14px;font-weight:600}
+.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.liblist{list-style:none;margin:8px 0 0;padding:0}
+.lib{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.pv{width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);background:none;display:grid;place-items:center}
+.pv svg{width:16px;height:16px;fill:currentColor}
+.pv.on{background:var(--brassF);border-color:var(--brassF);color:var(--onBrass)}
+.lib a{text-decoration:none;display:grid;gap:1px}
+.lib a b{font-weight:600}
+.lib a span{font-size:13px;color:var(--mute)}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.quick a{font-size:13.5px;text-decoration:none;padding:6px 10px;border-radius:8px;background:var(--soft)}
+.quick a b{font-weight:600}
+.steps{margin:10px 0 0;padding-left:20px;display:grid;gap:5px;font-size:15px;max-width:65ch}
+.sgp{margin-top:22px;padding-top:12px;border-top:2px solid var(--ink)}
+.sgp header{display:flex;gap:12px;align-items:center}
+.sgp h3{font-size:19px}
+.sgp header p{font-size:13px;color:var(--mute)}
+.sgp ul{list-style:none;margin:8px 0 0;padding:0;columns:2 240px;column-gap:24px}
+.sgp li{break-inside:avoid;padding:4px 0;font-size:15px}
+.sgp li span{display:block;font-size:12.5px;color:var(--mute);line-height:1.3}
+.sgp .note{margin-top:6px;font-size:13.5px;color:var(--mute);max-width:65ch}
+.sgp .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sgp .acts a{font-size:13.5px;font-weight:600;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);text-decoration:none}
+.fine{margin-top:22px;font-size:13px;color:var(--mute);max-width:65ch}
+</style>
+<section id="v-ritimler" class="view wrap" hidden>
+  <h1 class="vh">Ritim kütüphanesi</h1>
+  <p class="sub">Derslerdeki bütün kalıplar ölçüye göre sıralı. Yuvarlak düğme kalıbı dinletir, satıra dokununca dersi açar.</p>
+  <div class="chips" id="libChips" role="group" aria-label="Ölçüye göre süz"></div>
+  <ul class="liblist" id="libList"></ul>
+</section>
+<section id="v-sarkilar" class="view wrap" hidden>
+  <h1 class="vh">Şarkıya hangi ritim?</h1>
+  <p class="sub">Türe göre hangi dersi açacağını ve o ritimle çalabileceğin tanınmış eserleri burada bulursun.</p>
+  <h2 style="font-size:18px;margin-top:18px">Düğün ve piyasa repertuvarı</h2>
+  <div class="quick" id="quick"></div>
+  <h2 style="font-size:18px;margin-top:22px">Bilmediğin bir şarkının ritmini bulmak</h2>
+  <ol class="steps">
+    <li>Şarkıyı aç, ayağınla nabzı tut. Nabız eşit yürüyorsa düz, bir yerde topallıyorsa aksak bir ritimdir.</li>
+    <li>Kuvvetli vuruştan kuvvetli vuruşa say. 2 ya da 4'te dönüyorsa 2/4 veya 4/4, 3'te dönüyorsa vals, “1-2-3, 1-2-3” diye yuvarlanıyorsa 6/8.</li>
+    <li>Aksaksa kısa ve uzun vuruşları say. Kısa–uzun 5/8, üç kısa bir uzun 9/8, uzun–kısa–kısa–uzun 10/8, üç vuruşun biri uzunsa 7/8.</li>
+    <li>Davulun ve basın kalın vuruşlarını (düm) dinle, aşağıdan o ritmin dersini aç.</li>
+    <li><a href="#araclar">Tap Tempo</a> ile hızı ölç, org'un ve programın temposunu aynı sayıya getir.</li>
+  </ol>
+  <div class="chips" id="songChips" role="group" aria-label="Ölçüye göre süz"></div>
+  <div id="songList"></div>
+  <p class="fine">Liste nota arşivlerinden, akademik yayınlardan ve müzisyen forumlarından derlendi. Aynı eser farklı düzenlemelerde başka ritimle çalınabilir; eşlikten önce yukarıdaki adımlarla kendin de say. Kaynakların tamamı Araçlar sayfasında.</p>
+</section>
+
+<style>
+.tool{margin-top:22px;padding-top:14px;border-top:2px solid var(--ink)}
+.tool h2{font-size:20px}
+.tool>p{margin-top:4px;font-size:14.5px;color:var(--mute);max-width:65ch}
+.scroll{overflow-x:auto;margin:10px -16px 0;padding:0 16px 6px}
+.scroll .kb{min-width:680px}
+.kinfo{margin-top:6px;font-size:15px;font-weight:500;min-height:24px}
+.tapb{width:100%;min-height:92px;margin-top:10px;border-radius:16px;border:2px solid var(--ink);background:var(--panel);font-family:var(--disp);font-weight:800;font-size:22px}
+.tapb:active{background:var(--hl)}
+.tout{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;margin-top:10px}
+.tout b{font-family:var(--disp);font-size:40px;line-height:1}
+.tout span{font-size:14px;color:var(--mute)}
+.frow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:10px}
+.frow label{font-size:14px;font-weight:500}
+.frow select,.frow input[type=number]{min-height:42px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel)}
+.frow input[type=range]{flex:1;min-width:160px;accent-color:var(--brass)}
+.pills{display:flex;gap:6px;margin-top:12px}
+.pills i{flex:1;height:26px;border-radius:8px;background:var(--soft)}
+.pills i.on{background:var(--brassF)}
+.src{margin:8px 0 0;padding-left:18px;display:grid;gap:4px;font-size:14px}
+.src a{word-break:break-word}
+</style>
+<section id="v-araclar" class="view wrap" hidden>
+  <h1 class="vh">Araçlar</h1>
+
+  <div class="tool" style="border-top:0;padding-top:0;margin-top:12px">
+    <h2>Klavyeni bağla</h2>
+    <p>Bluetooth ya da USB MIDI klavyeyle çaldığında davul sesini program verir, tuşlar ekranda yanar ve “Sıra sende” bölümünde vuruşların puanlanır.</p>
+    <div id="midiTool"></div>
+    <ol class="steps">
+      <li>Bluetooth için programı <b>Android'de Chrome</b> ile kendi web adresinden aç. Bilgisayarda Chrome ve Edge de olur. Claude uygulamasının içinde ve iPhone'da tarayıcı Bluetooth'a izin vermez; orada dersleri izleyip ekrandaki tuşlarla çalabilirsin.</li>
+      <li>Klavyenin Bluetooth'unu aç. Telefonun Bluetooth ayarlarından eşleştirmen gerekmez: “Bluetooth klavye bağla”ya bas, açılan listeden klavyeni seç.</li>
+      <li>Chrome izin isterse “Yakındaki cihazlar” iznini ver (eski Android sürümlerinde konum izni ve açık konum gerekir).</li>
+      <li>İlk bağlantıda program klavyenin en solundaki Do tuşuna basmanı ister. Kick o tuş olur, öbür tuşlar ona göre dizilir; sonradan “Kick tuşunu ayarla” ile değiştirirsin.</li>
+      <li>Klavye listede yoksa başka bir uygulamaya ya da cihaza bağlı olmadığına bak, klavyeyi kapatıp aç. Kabloyla (USB OTG) bağladıysan “USB / MIDI ara”ya bas.</li>
+      <li>Org'unun kendi davul sesi de çalıyorsa ses çift gelir: “Klavyeden çalınca davul sesini program versin” kutusunu kapat ya da org'un sesini kıs.</li>
+    </ol>
+  </div>
+
+  <div class="tool">
+    <h2>Tuş haritası</h2>
+    <p>Standart davul setinde (General MIDI) ilk iki oktav. Tuşa dokun, sesi org'undaki aynı tuşla karşılaştır.</p>
+    <div class="scroll"><div id="mapKb"></div></div>
+    <p class="kinfo" id="kinfo">Bir tuşa dokun.</p>
+  </div>
+
+  <div class="tool">
+    <h2>Tap Tempo</h2>
+    <p>Şarkıyı dinlerken düğmeye vuruşlarla birlikte dokun. Aksak şarkılarda her ölçünün başındaki düm'e dokun ve ölçüyü aşağıdan seç; program org'un göstereceği tempoyu hesaplar.</p>
+    <div class="frow"><label for="tapMul">Neye dokunuyorum?</label>
+      <select id="tapMul">
+        <option value="1">Her vuruşa (♩)</option>
+        <option value="2">Ölçü başına · 2/4</option>
+        <option value="3">Ölçü başına · 3/4</option>
+        <option value="4">Ölçü başına · 4/4</option>
+        <option value="2.5">Ölçü başına · 5/8</option>
+        <option value="3">Ölçü başına · 6/8</option>
+        <option value="3.5">Ölçü başına · 7/8</option>
+        <option value="4.5">Ölçü başına · 9/8</option>
+        <option value="5">Ölçü başına · 10/8</option>
+      </select></div>
+    <button class="tapb" id="tapBtn">Dokun</button>
+    <div class="tout"><b id="tapOut">–</b><span id="tapNote">♩ tempo. En az dört kez dokun.</span></div>
+  </div>
+
+  <div class="tool">
+    <h2>Metronom</h2>
+    <p>Aksak ölçülerde kalın tık grup başlarını, ince tık aradaki sekizlikleri verir.</p>
+    <div class="frow">
+      <label for="metSig">Ölçü</label>
+      <select id="metSig">
+        <option value="4/4">4/4</option><option value="3/4">3/4</option><option value="2/4">2/4</option>
+        <option value="6/8">6/8</option><option value="5/8">5/8 (2+3)</option>
+        <option value="7/8a">7/8 (3+2+2)</option><option value="7/8b">7/8 (2+2+3)</option>
+        <option value="9/8">9/8 (2+2+2+3)</option><option value="10/8">10/8 (3+2+2+3)</option>
+      </select>
+      <label for="metBpm">Tempo</label><input id="metBpm" type="number" min="30" max="240" value="90" inputmode="numeric" style="width:84px">
+      <button class="btn pri" id="metBtn">Başlat</button>
+    </div>
+    <div class="pills" id="metPills" aria-hidden="true"></div>
+  </div>
+
+  <div class="tool">
+    <h2>Ayarlar</h2>
+    <div class="frow"><label for="vol">Davul sesi</label><input id="vol" type="range" min="0" max="100" step="1"></div>
+    <div class="frow"><label for="vsrc">Anlatım sesi</label><select id="vsrc"><option value="rec">Kayıtlı anlatım (önerilen)</option><option value="dev">Cihazın kendi sesi</option></select></div>
+    <div class="frow"><button class="btn" id="rst">İlerlemeyi sıfırla</button><span id="rstNote" style="font-size:13.5px;color:var(--mute)"></span></div>
+    <p style="margin-top:10px">Kayıtlı anlatım bilgisayar sesiyle hazırlandı ve programın yanındaki ses dosyalarından çalar. Dosyalar yüklenemezse program cihazın kendi sesine geçer; o ses Türkçe okumuyorsa telefonun ayarlarındaki “Metin okuma çıkışı” bölümünden Türkçe ses verisini yükle. Hiç ses olmasa da anlatım altyazı olarak akar. iPhone'da ses yoksa telefonun yanındaki sessiz anahtarını aç. İlerlemen bu cihazın tarayıcısında saklanır.</p>
+  </div>
+
+  <div class="tool">
+    <h2>Kaynaklar</h2>
+    <p>Tuş yerleşimi, usul vuruşları ve şarkı örnekleri için başvurulan kaynaklar.</p>
+    <ul class="src">
+      <li>General MIDI vurmalı tuş haritası: <a href="https://musescore.org/sites/musescore.org/files/2024-10/General%20MIDI%20Standard%20Percussion%20Set%20Key%20Map.pdf">MuseScore tablosu</a>, <a href="https://en.wikipedia.org/wiki/General_MIDI">Wikipedia</a></li>
+      <li>TDV İslâm Ansiklopedisi: <a href="https://islamansiklopedisi.org.tr/usul--musiki">Usul</a>, <a href="https://islamansiklopedisi.org.tr/duyek">Düyek</a>, <a href="https://islamansiklopedisi.org.tr/aksak">Aksak</a>, <a href="https://islamansiklopedisi.org.tr/devr-i-hindi">Devr-i Hindî</a>, <a href="https://islamansiklopedisi.org.tr/devr-i-turan">Devr-i Tûran</a></li>
+      <li>MEB müzik okulları programı: <a href="https://tymm.meb.gov.tr/muzik-okullari-bireysel-calgi-egitimi-dersi-kanun-modulu/unite/1280">Türk aksağı ve yürük semai</a></li>
+      <li>M. Frishkopf, <a href="https://sites.ualberta.ca/~michaelf/Theory/Durub%20chart%20rev%202009.pdf">Arap darp çizelgeleri</a> (maksum, saidi, baladi, malfuf, eyüp); <a href="https://en.wikipedia.org/wiki/Maqsoum">Maqsoum</a>, <a href="https://en.wikipedia.org/wiki/Dumbek_rhythms">Dumbek rhythms</a></li>
+      <li>9/8 ve zeybek: <a href="https://babayagamusic.com/Music/nine-eight-rhythms.htm">Karşılama ve Roman dokuzluları</a>, <a href="https://en.wikipedia.org/wiki/Zeybek_dance">Zeybek</a>, <a href="https://shira.net/music/lyrics/rompi-rompi.htm">Çadırımın Üstüne</a></li>
+      <li>Semai örnekleri: <a href="https://en.wikipedia.org/wiki/Sama%27i">Sama'i</a>, <a href="https://en.wikipedia.org/wiki/Yine_Bir_G%C3%BClnih%C3%A2l">Yine Bir Gülnihâl</a>; çiftetelli: <a href="https://en.wikipedia.org/wiki/Telgraf%C4%B1n_Tellerine_Ku%C5%9Flar_M%C4%B1_Konar">Telgrafın Tellerine</a></li>
+      <li>Curcuna örnekleri: <a href="https://www.adanamusikidernegi.com/?pnum=368&amp;pt=Curcuna+Usul%C3%BC">Adana Musiki Derneği</a></li>
+      <li>7/8: <a href="https://dergipark.org.tr/tr/download/article-file/671046">Rumeli Türküleri</a> (DergiPark), <a href="https://dergipark.org.tr/en/download/article-file/4323811">Türk Popüler Müziklerinde Yedi Zamanlı Ritimler</a>, <a href="http://www.melodikanotalari.com/muzik-dersi/78lik-sarkilar.html">7/8'lik şarkılar</a>, <a href="https://trakyamuzik.net/konu/7-8-lik-sarki-isimleri-lazim.18993/">Trakya Müzik forumu</a></li>
+      <li>5/8 pop ve türkü örnekleri: Ekşi Sözlük <a href="https://eksisozluk.com/turk-aksagi--155575">türk aksağı</a> ve <a href="https://eksisozluk.com/5-8lik--237856">5/8'lik</a> başlıkları</li>
+      <li>“Atak” teriminin kullanımı: <a href="https://www.korg.com/tr/products/drums/kr_11/index.php">Korg KR-11 ürün sayfası</a></li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s);};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));};
+var clamp=function(v,a,b){return Math.max(a,Math.min(b,v));};
+var median=function(a){var b=a.slice().sort(function(x,y){return x-y;}),n=b.length;return n?(n%2?b[(n-1)/2]:(b[n/2-1]+b[n/2])/2):0;};
+
+/* ---------- kayıt ---------- */
+var KEY='orgBateri.v1';
+var S={done:{},stars:{},bpm:{},last:null,vol:0.8,lat:null,metro:true,cin:true};
+try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);for(var k in o)S[k]=o[k];}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+
+/* ---------- çalgılar ---------- */
+var NOTE=['Do','Do♯','Re','Re♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'];
+var INS={
+ X:{n:'Crash',s:'CRS',m:49,h:'R',f:'X'},
+ D:{n:'Ride',s:'RID',m:51,h:'R',f:'D'},
+ O:{n:'Hi-hat açık',s:'AÇK',m:46,h:'R',f:'O'},
+ H:{n:'Hi-hat',s:'HH',m:42,h:'R',f:'H'},
+ P:{n:'Hi-hat pedal',s:'PED',m:44,h:'R',f:'H'},
+ T1:{n:'Tom 1',s:'T1',m:50,h:'R',f:'T1'},
+ T2:{n:'Tom 2',s:'T2',m:47,h:'R',f:'T2'},
+ T3:{n:'Tom 3',s:'T3',m:43,h:'R',f:'T3'},
+ S:{n:'Trampet',s:'TRM',m:38,h:'L',f:'S'},
+ E:{n:'Trampet 2',s:'TR2',m:40,h:'L',f:'S'},
+ R:{n:'Çember',s:'ÇMB',m:37,h:'L',f:'R'},
+ C:{n:'Alkış',s:'ALK',m:39,h:'L',f:'C'},
+ K:{n:'Kick',s:'KCK',m:36,h:'L',f:'K'}
+};
+var ORDER=['X','D','O','H','P','T1','T2','T3','S','E','R','C','K'];
+var GM={36:['KICK','Kick (bas davul)','K'],37:['ÇEMBER','Çember (side stick)','R'],38:['TRAMPET','Trampet','S'],39:['ALKIŞ','Alkış','C'],40:['TRAMPET 2','Trampet 2','E'],41:['YER TOM','Yer tomu (kalın)','t41'],42:['HI-HAT','Hi-hat kapalı','H'],43:['TOM 3','Tom 3 (yer tomu)','T3'],44:['HH PEDAL','Hi-hat pedal','P'],45:['TOM','Tom (kalın)','t45'],46:['HH AÇIK','Hi-hat açık','O'],47:['TOM 2','Tom 2','T2'],48:['TOM','Tom (orta)','t48'],49:['CRASH','Crash zili','X'],50:['TOM 1','Tom 1 (ince)','T1'],51:['RIDE','Ride zili','D'],52:['CHINA','China zili','ch'],53:['RIDE ÇAN','Ride çanı','rb'],54:['TEF','Tef','tb'],55:['SPLASH','Splash zili','sp'],56:['COWBELL','Kovboy çanı','cb'],57:['CRASH 2','Crash 2','x2'],58:['VIBRA','Vibraslap','vs'],59:['RIDE 2','Ride 2','d2']};
+var FING={36:'3',38:'2',40:'1',42:'2',44:'3',46:'4',49:'5'};
+var PADKEY={K:'A',S:'S',E:'D',R:'W',C:'E',H:'J',P:'K',O:'L',X:'U',D:'I',T3:'V',T2:'B',T1:'N'};
+var CODEKEY={KeyA:'K',KeyS:'S',KeyD:'E',KeyW:'R',KeyE:'C',KeyJ:'H',KeyK:'P',KeyL:'O',KeyU:'X',KeyI:'D',KeyV:'T3',KeyB:'T2',KeyN:'T1'};
+
+/* ---------- ses motoru ---------- */
+var AU={ctx:null,out:null,nb:null,oh:null,lat:0};
+function actx(){
+  if(!AU.ctx){
+    var C=window.AudioContext||window.webkitAudioContext; if(!C) return null;
+    var c; try{c=new C({latencyHint:'interactive'});}catch(e){c=new C();}
+    AU.ctx=c;
+    var g=c.createGain(); g.gain.value=S.vol;
+    var cmp=c.createDynamicsCompressor();
+    cmp.threshold.value=-12; cmp.knee.value=10; cmp.ratio.value=5; cmp.attack.value=0.003; cmp.release.value=0.15;
+    g.connect(cmp); cmp.connect(c.destination); AU.out=g;
+    var n=Math.floor(c.sampleRate*1.5), b=c.createBuffer(1,n,c.sampleRate), d=b.getChannelData(0);
+    for(var i=0;i<n;i++) d[i]=Math.random()*2-1;
+    AU.nb=b; AU.lat=c.outputLatency||c.baseLatency||0;
+  }
+  if(AU.ctx.state!=='running'){var p=AU.ctx.resume(); if(p&&p.catch) p.catch(function(){});}
+  return AU.ctx;
+}
+function env(g,t,peak,dec,att){
+  att=att||0.002;
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(Math.max(peak,0.0002),t+att);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+att+dec);
+}
+function noise(t,type,freq,q,peak,dec,dest){
+  var c=AU.ctx,s=c.createBufferSource(); s.buffer=AU.nb; s.loop=true;
+  var f=c.createBiquadFilter(); f.type=type; f.frequency.value=freq; if(q) f.Q.value=q;
+  var g=c.createGain(); env(g,t,peak,dec);
+  s.connect(f); f.connect(g); g.connect(dest||AU.out);
+  s.start(t,Math.random()); s.stop(t+dec+0.08);
+}
+function tone(t,type,f0,f1,ft,peak,dec){
+  var c=AU.ctx,o=c.createOscillator(); o.type=type; o.frequency.setValueAtTime(f0,t);
+  if(f1) o.frequency.exponentialRampToValueAtTime(f1,t+ft);
+  var g=c.createGain(); env(g,t,peak,dec);
+  o.connect(g); g.connect(AU.out); o.start(t); o.stop(t+dec+0.08);
+}
+function choke(t){
+  if(AU.oh){try{AU.oh.gain.setValueAtTime(1,t);AU.oh.gain.linearRampToValueAtTime(0.0001,t+0.025);}catch(e){} AU.oh=null;}
+}
+function tom(t,v,f){tone(t,'sine',f*1.7,f,0.09,v*0.85,0.3);noise(t,'lowpass',1200,0,v*0.2,0.03);}
+var SND={
+ K:function(t,v){tone(t,'sine',160,48,0.11,v,0.34);tone(t,'triangle',900,200,0.02,v*0.25,0.03);},
+ S:function(t,v){noise(t,'highpass',1400,0,v*0.55,0.17);tone(t,'triangle',200,150,0.06,v*0.45,0.1);},
+ E:function(t,v){noise(t,'highpass',2200,0,v*0.5,0.12);tone(t,'triangle',250,190,0.05,v*0.4,0.08);},
+ R:function(t,v){tone(t,'square',1750,0,0,v*0.2,0.035);noise(t,'bandpass',2400,3,v*0.4,0.04);},
+ C:function(t,v){for(var i=0;i<3;i++)noise(t+i*0.012,'bandpass',1300,1.2,v*0.45,0.03);noise(t+0.03,'bandpass',1300,1,v*0.5,0.16);},
+ H:function(t,v){choke(t);noise(t,'highpass',7500,0,v*0.3,0.05);},
+ P:function(t,v){choke(t);noise(t,'highpass',6500,0,v*0.22,0.035);},
+ O:function(t,v){choke(t);var g=AU.ctx.createGain();g.gain.value=1;g.connect(AU.out);noise(t,'highpass',7000,0,v*0.3,0.42,g);AU.oh=g;},
+ X:function(t,v){noise(t,'highpass',4500,0,v*0.42,1.2);noise(t,'bandpass',9000,0.8,v*0.25,0.35);},
+ D:function(t,v){noise(t,'highpass',9000,0,v*0.14,0.5);tone(t,'triangle',5200,0,0,v*0.05,0.25);tone(t,'square',3600,0,0,v*0.018,0.18);},
+ T1:function(t,v){tom(t,v,175);},T2:function(t,v){tom(t,v,125);},T3:function(t,v){tom(t,v,88);},
+ t41:function(t,v){tom(t,v,76);},t45:function(t,v){tom(t,v,105);},t48:function(t,v){tom(t,v,148);},
+ ch:function(t,v){noise(t,'bandpass',4200,0.7,v*0.5,0.6);},
+ rb:function(t,v){tone(t,'sine',2900,0,0,v*0.2,0.45);tone(t,'sine',4350,0,0,v*0.1,0.3);noise(t,'highpass',9000,0,v*0.06,0.12);},
+ tb:function(t,v){noise(t,'highpass',8500,0,v*0.3,0.12);noise(t+0.03,'highpass',9500,0,v*0.15,0.06);},
+ sp:function(t,v){noise(t,'highpass',6000,0,v*0.38,0.4);},
+ cb:function(t,v){tone(t,'square',560,0,0,v*0.16,0.28);tone(t,'square',845,0,0,v*0.16,0.28);},
+ x2:function(t,v){noise(t,'highpass',3600,0,v*0.42,1.1);},
+ vs:function(t,v){for(var i=0;i<6;i++)noise(t+i*0.03,'bandpass',2500,2,v*0.25*(1-i/7),0.025);},
+ d2:function(t,v){noise(t,'highpass',8000,0,v*0.15,0.55);tone(t,'triangle',4700,0,0,v*0.05,0.25);},
+ dD:function(t,v){tone(t,'sine',120,72,0.08,v*0.95,0.32);noise(t,'lowpass',900,0,v*0.3,0.02);},
+ dT:function(t,v){noise(t,'bandpass',3600,5,v*0.7,0.07);tone(t,'sine',1150,900,0.03,v*0.25,0.05);},
+ dK:function(t,v){noise(t,'bandpass',2900,5,v*0.4,0.05);}
+};
+function click(t,acc){tone(t,'sine',acc?1760:1175,0,0,acc?0.5:0.32,0.045);}
+function subtick(t){tone(t,'sine',880,0,0,0.1,0.02);}
+
+/* ---------- dersler ---------- */
+var H8='xxxxxxxx',S24='..x...x.',K13='x...x...',KDB='x..xx...',DS='.x.x..x.';
+var G4=[2,2,2,2],G16=[4,4,4,4],G9=[2,2,2,3],G18=[4,4,4,6];
+function P(steps,group,rows,dum){return {steps:steps,group:group,rows:rows,dum:dum||null};}
+var MODS=[
+ {t:'Hazırlık',d:"Org'u ayarla, tuşları ve el pozisyonunu öğren."},
+ {t:'4/4 temelleri',d:'Kick, trampet ve hi-hat ile ilk ritimler.'},
+ {t:"Düm ve tek: Türk 4/4'leri",d:'Sofyan, düyek, çiftetelli ve arabesk.'},
+ {t:'2/4 ve oyun havaları',d:'Nim sofyan, halay ve hareketli havalar.'},
+ {t:'3/4 ve 6/8',d:'Vals, semai, 6/8 ve slow rock.'},
+ {t:'Aksak ritimler',d:"5/8, 7/8, 9/8 ve 10/8: Türk aksağından curcunaya."},
+ {t:'Ataklar',d:'Kısa vurgular, kesmeler ve orkestra atakları.'},
+ {t:"Fill'ler",d:'Bölümleri birbirine bağlayan geçişler.'},
+ {t:'Şarkıya eşlik',d:'Ritmi bulmak, formu kurmak, şarkıyla çalmak.'}
+];
+var LL=[],LES={},cntr={};
+function add(m,o){o.m=m;cntr[m]=(cntr[m]||0)+1;o.id=m+'-'+cntr[m];o.no=m+'.'+cntr[m];LL.push(o);LES[o.id]=o;}
+
+/* 0 · Hazırlık */
+add(0,{t:"Org'u bateriye çevir",w:'kb',tour:[36,38,42],
+ g:"Davul sesini seç ve üç tuşla kontrol et.",
+ p:["Org'un ses listesinden <b>Drum Kit</b> (Drums, Davul ya da Standard Kit) sesini seç. Bu seste her tuş ayrı bir davul ya da zil çalar.",
+    "Otomatik eşlik (Style, ACMP, Rhythm) kapalı olsun; ritmi artık sen çalacaksın. Tuş hassasiyeti (Touch) açıksa hafif ve sert vuruş ayrımı da çalışır.",
+    "Kontrol et: en soldaki <b>Do</b> “güm” (bas davul), yanındaki <b>Re</b> “tak” (trampet), ilk üçlü siyah tuşun ilki <b>Fa♯</b> “çıt” (hi-hat) diyorsa hazırsın. Sesler başka yerdeyse Octave ve Transpose ayarını sıfırla.",
+    "Bu yerleşim General MIDI standardıdır ve GM uyumlu standart kitlerde aynıdır. Oriental ve Turkish kitlerde darbuka sesleri de vardır ama yerleri markaya göre değişir; derslerde Standard Kit kullanıyoruz."],
+ tips:["61 tuşlu org'larda en soldaki tuş bas davuldur.","Ekrandaki klavyede tuşlara dokun, sesleri org'unla karşılaştır.","Bluetooth ya da USB MIDI klavyen varsa videonun altındaki “Klavye” kutusundan bağla; o zaman davul sesini program verir."]});
+add(0,{t:'Tuş haritası',w:'quiz',tour:[36,38,40,43,47,50,42,44,46,49,51,37,39],
+ g:"İlk yedi tuşu ezberle: iki el için yeter.",
+ p:["<b>Beyaz tuşlar davullar:</b> Do kick, Re trampet, Mi ikinci trampet. Tomlar daha sağda: Sol (Tom 3, kalın), Si (Tom 2), ikinci oktavın Re'si (Tom 1, ince).",
+    "<b>Siyah tuşlar ziller:</b> üçlü siyah grup hi-hat'tir. Fa♯ kapalı, Sol♯ pedal, La♯ açık hi-hat. Ardından gelen ikili siyah grup crash (Do♯) ve ride (Re♯).",
+    "En baştaki ikili siyah grup yardımcı seslerdir: Do♯ çember (trampetin kenarına vuruş), Re♯ alkış."],
+ tips:["Videonun altındaki alıştırmada program bir çalgı sorar, sen tuşunu bulursun."]});
+add(0,{t:'El pozisyonu',w:'kbf',tour:[36,38,40,42,44,46,49],
+ g:"Sol el üç beyaz tuşta, sağ el üçlü siyah tuşta durur.",
+ p:["<b>Sol el:</b> orta parmak Do (kick), işaret parmağı Re (trampet), başparmak Mi (ikinci trampet).",
+    "<b>Sağ el:</b> işaret parmağı Fa♯ (kapalı hi-hat), orta parmak Sol♯ (pedal hi-hat), yüzük parmağı La♯ (açık hi-hat). Crash için serçe parmağını Do♯'e uzat.",
+    "Sağ el saati tutar, sol el ritmi konuşturur. Ekranda sol elin notaları kırmızı ve yuvarlak, sağ elin notaları mavi ve köşelidir.",
+    "Parmaklar tuşa yakın dursun, vuruş bilekten gelsin. Tuşa basıp bekleme; vur ve bırak."],
+ tips:["Klavyedeki sarı numaralar parmakları gösterir: 1 başparmak, 5 serçe parmak.","Fill'lerde iki el de trampete ve tomlara gider; o derslerde hangi elin vuracağını notanın rengi gösterir."]});
+add(0,{t:'Sayma ve ekranı okuma',sig:[4,4],bpm:70,tg:90,
+ g:"Notalar yukarıdan düşer; sarı çizgiye değdiği anda tuşa basılır.",
+ p:["Ekrandaki her renkli nota bir vuruştur ve basılacak tuşun tam üstünden düşer. Nota sarı çizgiye değdiği anda o tuşa bas. Aynı hizada inen notalar aynı anda basılır.",
+    "4/4'te ölçü dört vuruştur: 1 2 3 4. Vuruşların ortası “ve”dir, ekranda + ile gösterilir: 1 ve 2 ve 3 ve 4 ve.",
+    "Tempo, dakikadaki dörtlük vuruş sayısıdır (♩) ve org'un ekranındaki tempoyla aynıdır. Her dersi yavaş başlat, rahat çalınca 5'er 5'er artır.",
+    "Aksak ritimlerde vuruşlar ikili ve üçlü gruplar hâlinde gelir, “1-2, 1-2, 1-2-3” diye sayılır. Beşinci bölümde göreceksin."],
+ tips:["Videoyu istediğin an duraklat; alttaki bölüm düğmeleriyle yavaş gösterime ya da “Sıra sende”ye atla.","Aynı kalıbın satır satır yazılmış hâli videonun altındaki “Ders notu ve nota ızgarası” bölümündedir."],
+ parts:{A:P(8,G4,{H:H8,S:S24,K:K13})}});
+
+/* 1 · 4/4 temelleri */
+add(1,{t:'Nabız: kick',sig:[4,4],bpm:70,tg:100,
+ g:"Dört vuruşu metronomla birlikte, eşit aralıkla vur.",
+ p:["Sol elin orta parmağıyla en soldaki Do tuşuna her vuruşta bir kez bas. Sesli say: 1, 2, 3, 4."],
+ tips:["Metronomun tıkı ile senin “güm”ün üst üste gelmeli; iki ayrı ses duyuyorsan erken ya da geç kalıyorsun.","Parmağını tuşta bekletme."],
+ parts:{A:P(8,G4,{K:'x.x.x.x.'})}});
+add(1,{t:'Güm tak: kick ve trampet',sig:[4,4],bpm:70,tg:100,
+ g:"1 ve 3'te kick, 2 ve 4'te trampet.",
+ p:["Pop ve rock müziğin omurgası budur: <b>güm, tak, güm, tak</b>. Kick orta parmakta (Do), trampet işaret parmağında (Re)."],
+ tips:["2 ve 4'teki trampet, şarkılarda alkış tutulan yerdir."],
+ parts:{A:P(8,G4,{S:S24,K:K13})}});
+add(1,{t:'Sağ el: sekizlik hi-hat',sig:[4,4],bpm:70,tg:100,
+ g:"Sağ işaret parmağıyla Fa♯'e sekiz eşit vuruş: 1 ve 2 ve 3 ve 4 ve.",
+ tips:["Vuruşların üstündekiler (1, 2, 3, 4) biraz kuvvetli, “ve”ler hafif.","Kolun gevşek kalsın. Yorulursan tempoyu düşür."],
+ parts:{A:P(8,G4,{H:'XxXxXxXx'})}});
+add(1,{t:'İlk tam ritim: 8-Beat',sig:[4,4],bpm:65,tg:100,songs:'pop8',
+ g:"İki eli birleştir: dünyanın en çok çalınan ritmi.",
+ p:["Sağ el hi-hat'i hiç bozmadan sürdürür. Sol el 1 ve 3'te kick, 2 ve 4'te trampet ekler. Aynı hizada inen notalar <b>tam aynı anda</b> basılır."],
+ tips:["Zorlanırsan videonun altındaki “Sol el” ve “Sağ el” seçenekleriyle elleri ayrı çalış.","Takılırsan tempoyu 55'e indir. Doğru çalmak hızlı çalmaktan önce gelir."],
+ parts:{A:P(8,G4,{H:H8,S:S24,K:K13})}});
+add(1,{t:'8-Beat: çift kick',sig:[4,4],bpm:65,tg:100,songs:'pop8',
+ g:"Üçüncü vuruşa bir kick daha ekle: güm, tak, güm-güm, tak.",
+ tips:["İkinci kick “3 ve”de, hi-hat ile aynı anda gelir.","Bu kalıbın kick'leri oyun havalarındaki “düm tek, düm-düm tek” ile aynıdır."],
+ parts:{A:P(8,G4,{H:H8,S:S24,K:'x...xx..'})}});
+add(1,{t:'8-Beat: senkoplu kick',sig:[4,4],bpm:65,tg:100,songs:'pop8',
+ g:"Kick'i “2 ve”ye kaydır: güm, tak-güm, güm, tak.",
+ p:["Kick bu kez trampetin hemen ardından, “2 ve”de gelir ve 3'teki kick'e bağlanır. Türk pop'unda çok duyulan itmeli histir."],
+ parts:{A:P(8,G4,{H:H8,S:S24,K:KDB})}});
+add(1,{t:'Açık hi-hat',sig:[4,4],bpm:65,tg:100,
+ g:"Ölçünün son “ve”sinde hi-hat'i aç, 1'de kapat.",
+ p:["Yüzük parmağıyla bastığın La♯ (açık hi-hat) “tıss” diye uzar. Ardından 1'de Fa♯'e bastığında ses kesilir; gerçek hi-hat pedalı gibi davranır."],
+ parts:{A:P(8,G4,{O:'.......x',H:'xxxxxxx.',S:S24,K:K13})}});
+add(1,{t:'Disko ve dans ritmi',sig:[4,4],bpm:90,tg:120,songs:'disco',
+ g:"Her vuruşta kick, her “ve”de açık hi-hat.",
+ p:["Dört vuruşun hepsinde kick çalar. Sağ el kapalı ve açık hi-hat arasında gidip gelir: işaret parmağı Fa♯, yüzük parmağı La♯."],
+ parts:{A:P(8,G4,{O:'.x.x.x.x',H:'x.x.x.x.',S:S24,K:'x.x.x.x.'})}});
+add(1,{t:'Onaltılık hi-hat: iki parmak',sig:[4,4],bpm:55,tg:80,songs:'arabesk',
+ g:"Hi-hat'i iki parmakla ikiye böl: işaret Fa♯, orta parmak Sol♯.",
+ p:["Tek parmakla hızlı onaltılık çalmak yorar. Klavyede çözüm yan yana iki hi-hat tuşunu sırayla kullanmaktır; Fa♯ (kapalı) ve Sol♯ (pedal) sesleri birbirine çok yakındır."],
+ tips:["Say: 1-e-ve-a, 2-e-ve-a.","Slow ve arabesk parçalarda bu his çok kullanılır."],
+ parts:{A:P(16,G16,{H:'x.x.x.x.x.x.x.x.',P:'.x.x.x.x.x.x.x.x',S:'....x.......x...',K:'x.......x.x.....'})}});
+add(1,{t:'Ride ve crash: nakarat sesi',sig:[4,4],bpm:65,tg:100,
+ g:"Sağ eli ride ziline taşı, bölüm başında crash vur.",
+ p:["Nakaratta hi-hat yerine ride (ikinci oktav Re♯) çalmak ritmi açar. İlk ölçünün 1'inde crash (Do♯) ve kick birlikte vurulur, sonra sağ el ride'a geçer."],
+ pn:{A:'Crash ile giriş',B:'Ride ritmi'},
+ parts:{A:P(8,G4,{X:'x.......',D:'.xxxxxxx',S:S24,K:KDB}),B:P(8,G4,{D:H8,S:S24,K:KDB})},seq:['A','B','B','B']});
+add(1,{t:'Dört ölçülük döngü',sig:[4,4],bpm:65,tg:100,songs:'pop8',
+ g:"Öğrendiğin kalıpları durmadan art arda çal.",
+ p:["Şarkılarda ritim küçük değişikliklerle ilerler. Burada düz ritim, çift kick ve açık hi-hat'li ölçü sırayla gelir; ölçü değişirken hi-hat hiç durmaz."],
+ pn:{A:'Düz',B:'Çift kick',C:'Açık hi-hat'},
+ parts:{A:P(8,G4,{H:H8,S:S24,K:K13}),B:P(8,G4,{H:H8,S:S24,K:'x...xx..'}),C:P(8,G4,{O:'.......x',H:'xxxxxxx.',S:S24,K:KDB})},seq:['A','B','A','C']});
+
+/* 2 · Türk 4/4'leri */
+add(2,{t:'Sofyan',sig:[4,4],bpm:75,tg:110,songs:'sofyan',
+ g:"Düm'ü kick'e, tek'leri trampete yerleştir.",
+ p:["Usullerde kalın vuruşa <b>düm</b>, ince vuruşa <b>tek</b> (te, ke) denir. Baterideki karşılıkları: düm kick, tek trampet. Sofyan dört zamanlıdır: <b>düüm, te, ke</b>.",
+    "“Te”yi işaret parmağıyla Re'ye, “ke”yi başparmakla Mi'ye vur. İki trampet tuşunu sırayla kullanmak ileride hızlı te-ke'leri kolaylaştırır."],
+ parts:{A:P(8,G4,{H:H8,S:'....x...',E:'......x.',K:'x.......'},'D...t.k.')}});
+add(2,{t:'Düyek',sig:[4,4],bpm:70,tg:105,songs:'duyek',
+ g:"En çok kullanılan sekiz zamanlı usul: düm tek, tek düm, tek.",
+ p:["Düyek (Arap müziğinde maksum) şarkıların, oryantal pop'un ve arabeskin temelidir. Düm'ler 1'de ve 3'te, tek'ler “1 ve”, “2 ve” ve 4'tedir.",
+    "İlk tek, kick'in hemen ardından gelir. Önce yalnız sol elle, “düm tek, tek düm, tek” diye söyleyerek çal."],
+ tips:["Videodaki “Usul” bölümü iskeleti darbukanın düm ve tek sesleriyle çalar; takılırsan o bölüme dön."],
+ parts:{A:P(8,G4,{H:H8,S:DS,K:K13},'DT.TD.T.')}});
+add(2,{t:'Düyek: te-ke süslemeleri',sig:[4,4],bpm:65,tg:100,songs:'duyek',
+ g:"Boşlukları hafif “ke”lerle doldur: düm tek-ke tek, düm-ke tek-ke.",
+ p:["Darbukacıların velvele dediği süslemedir. Ana vuruşlar aynı kalır; aralara başparmakla Mi tuşuna <b>çok hafif</b> vuruşlar girer. Izgarada küçük noktayla gösterilir."],
+ tips:["Hafif vuruşlar duyulur duyulmaz olsun; asıl düm ve tek'ler öne çıksın."],
+ parts:{A:P(8,G4,{H:H8,S:DS,E:'..g..g.g',K:K13},'DTkTDkTk')}});
+add(2,{t:'Baladi: düm düm tek',sig:[4,4],bpm:70,tg:105,songs:'duyek',
+ g:"Başta iki düm: düm düm, tek düm, tek.",
+ p:["Oryantal havalarda düyek'in yerine sık kullanılır. Tek fark baştaki çift düm'dür; kick'e orta parmakla art arda iki kez vurulur."],
+ parts:{A:P(8,G4,{H:H8,S:'...x..x.',K:'xx..x...'},'DD.TD.T.')}});
+add(2,{t:'Saidi',sig:[4,4],bpm:70,tg:105,songs:'duyek',
+ g:"Ortada çift düm: düm tek, düm düm, tek.",
+ p:["Düyek'in ortasındaki tek bu kez düm olur. Kick “2 ve” ve 3'te art arda gelir; ders 1.6'daki senkoplu kick ile aynı el hareketidir."],
+ parts:{A:P(8,G4,{H:H8,S:'.x....x.',K:KDB},'DT.DD.T.')}});
+add(2,{t:'Çiftetelli',sig:[4,4],bpm:65,tg:95,songs:'ciftetelli',
+ g:"Uzun cümle: düm, tek, tek, sonra düm düm tek.",
+ p:["Çiftetelli sekiz dörtlük uzunluğunda ağır bir usuldür; oyun havalarında 4/4 içinde onaltılıklarla çalınır. İlk yarıda iki tek sallanarak gelir, ikinci yarı “düm düm tek” diye kapanır."],
+ tips:["Önce yalnız sol eli çalış. Tek'ler vuruşların üstüne değil, hemen öncesine düşer."],
+ parts:{A:P(16,G16,{H:'x.x.x.x.x.x.x.x.',S:'...x..x.....x...',E:'..g..g..........',K:'x.......x.x.....'},'D.kT.kT.D.D.T...')}});
+add(2,{t:'Oryantal pop',sig:[4,4],bpm:65,tg:100,songs:'duyek',
+ g:"Kick düyek'ten, trampet 2 ve 4'te, hi-hat “çık çıkı”.",
+ p:["Oryantal pop'ta sık duyulan kalıp: kick 1'de, “2 ve”de ve 3'te düyek'in ağırlığını taşır, trampet 2 ve 4'te kalır, zil hissini hi-hat verir."],
+ tips:["“Çıkı” kısmını işaret ve orta parmakla sırayla çalabilirsin."],
+ parts:{A:P(16,G16,{H:'x.xxx.xxx.xxx.xx',S:'....x.......x...',K:'x.....x.x.......'})}});
+add(2,{t:'Arabesk: ağır düyek',sig:[4,4],bpm:60,tg:85,songs:'arabesk',
+ g:"Düyek'i yarı hızda, tek'leri çemberle yumuşatarak çal.",
+ p:["Ağır arabesk ve fantezi parçalarda düyek iki kat geniş çalınır. Tek'leri trampet yerine Do♯'teki <b>çember</b> sesiyle vurmak ritmi yumuşatır; işaret parmağı Re'den Do♯'e kayar."],
+ parts:{A:P(16,G16,{H:'x.x.x.x.x.x.x.x.',E:'....g.....g...gg',R:'..x...x.....x...',K:'x.......x.......'},'D.T...T.D...T...')}});
+
+/* 3 · 2/4 */
+add(3,{t:'Nim sofyan',sig:[2,4],bpm:80,tg:120,songs:'halay',
+ g:"İki zamanlı en küçük usul: düm, tek.",
+ p:["Ölçü yalnızca iki vuruştur. Hızlı türkülerin, longaların ve marşların çoğu bu iki vuruşun üstünde yürür."],
+ parts:{A:P(4,[2,2],{H:'xxxx',S:'..x.',K:'x...'},'D.T.')}});
+add(3,{t:'Um-pa: marş ve polka',sig:[2,4],bpm:80,tg:120,
+ g:"Kick vuruşlarda, trampet aralarda: um-pa, um-pa.",
+ parts:{A:P(4,[2,2],{H:'.x.x',S:'.x.x',K:'x.x.'})}});
+add(3,{t:'Oyun havası: Eyüp kalıbı',sig:[2,4],bpm:75,tg:120,songs:'halay',
+ g:"Hızlı 2/4 havaların iskeleti: düm, ke-düm, tek.",
+ p:["Arap müziğinde Eyüp (Ayyub) diye bilinen bu iki zamanlı kalıp, hızlı oyun havalarına ve halaylara eşlikte çok işe yarar. Düm'ler iki vuruşun başında, tek ikinci vuruşun ortasındadır."],
+ parts:{A:P(8,[4,4],{H:'x.x.x.x.',S:'......x.',E:'...g....',K:'x...x...'},'D..kD.T.')}});
+add(3,{t:'Malfuf: 3+3+2',sig:[2,4],bpm:75,tg:115,
+ g:"Sekiz onaltılığı 3+3+2 diye böl: düm, tek, tek.",
+ p:["Aynı iki vuruşun içine yerleşen ama sarkan bir histir. Sahneye giriş ve çıkış müziklerinde, hareketli havalarda duyulur."],
+ parts:{A:P(8,[4,4],{H:'x.x.x.x.',S:'...x..x.',K:'x.......'},'D..T..T.')}});
+add(3,{t:'Oyun havası 4/4: düm tek, düm-düm tek',sig:[4,4],bpm:75,tg:120,songs:'halay',
+ g:"Kick 1'de tek, 3'te çift; hi-hat “çık çıkı”.",
+ p:["Düğünlerde kalabalığı kaldıran hareketli 4/4 kalıbı. Kick'ler ders 1.5'teki çift kick ile aynıdır; fark, hi-hat'in onaltılıklarla zil gibi çalmasındadır."],
+ parts:{A:P(16,G16,{H:'x.xxx.xxx.xxx.xx',S:'....x.......x...',K:'x.......x.x.....'},'D...T...D.D.T...')}});
+
+/* 4 · 3/4 ve 6/8 */
+add(4,{t:'Vals: düm tek tek',sig:[3,4],bpm:90,tg:130,songs:'vals',
+ g:"Üç zamanlı: 1'de kick, 2 ve 3'te çember.",
+ p:["Türk müziğindeki adı semaidir. Kick ölçünün başını gösterir, iki hafif vuruş onu izler. Çemberi (Do♯) işaret parmağıyla, hi-hat'i vuruşlarda sağ elle çal."],
+ parts:{A:P(6,[2,2,2],{H:'x.x.x.',R:'..x.x.',K:'x.....'},'D.T.T.')}});
+add(4,{t:'Vals: sekizlik hi-hat',sig:[3,4],bpm:85,tg:120,songs:'vals',
+ g:"Hi-hat sekizlikleri doldurur, sondaki kick yeni ölçüyü çağırır.",
+ parts:{A:P(6,[2,2,2],{H:'xxxxxx',S:'..x.x.',K:'x....x'})}});
+add(4,{t:'6/8 slow',sig:[6,8],bu:3,bpm:48,tg:64,songs:'alti',
+ g:"Altı sekizlik iki üçlüye bölünür. Kick 1'de, trampet 4'te.",
+ p:["Say: <b>1</b>-2-3, <b>4</b>-5-6. Valsten farkı, ölçüde iki ağır vuruş olmasıdır; her vuruş üçe bölünür. Buradaki tempo noktalı dörtlüğü (♩.) sayar."],
+ parts:{A:P(6,[3,3],{H:'xxxxxx',S:'...x..',K:'x.....'})}});
+add(4,{t:'6/8: çift kick',sig:[6,8],bu:3,bpm:48,tg:64,songs:'alti',
+ g:"Üçüncü sekizliğe kick ekle: güm, güm-tak.",
+ parts:{A:P(6,[3,3],{H:'xxxxxx',S:'...x..',K:'x.x...'})}});
+add(4,{t:'12/8 slow rock',sig:[12,8],bu:3,bpm:50,tg:66,songs:'alti',
+ g:"Dört vuruşun her biri üçe bölünür; ağır slow parçaların ritmi.",
+ p:["6/8'in iki katıdır. Trampet 2. ve 4. vuruşlarda, kick 1'de ve 3'te; 3'ten hemen önce küçük bir kick daha gelir."],
+ parts:{A:P(12,[3,3,3,3],{H:'xxxxxxxxxxxx',S:'...x.....x..',K:'x....xx.....'})}});
+add(4,{t:'Yürük semai',sig:[6,8],bu:3,bpm:55,tg:85,songs:'alti',
+ g:"Altı zamanlı Türk usulü: düm tek tek, düm tek.",
+ p:["İki semainin birleşmesidir. Düm'ler iki üçlünün başında (1 ve 4), tek'ler aralarındadır. Son tek uzundur."],
+ parts:{A:P(6,[3,3],{H:'x..x..',S:'.xx.x.',K:'x..x..'},'DTTDT.')}});
+
+/* 5 · Aksak */
+add(5,{t:'Türk aksağı (5/8)',sig:[5,8],bpm:65,tg:110,songs:'bes',
+ g:"Beş sekizlik: bir ikili, bir üçlü. Düüm, teek, tek.",
+ p:["Aksak ritimlerde vuruşlar eşit uzunlukta değildir; ölçü ikili ve üçlü gruplardan kurulur. Topallayan his buradan gelir. Sayarken her grubu baştan say: <b>1-2, 1-2-3</b>.",
+    "Türk aksağı en kısa aksak usuldür. Metronom yalnızca grup başlarında vurur; ikinci vuruş birincisinden uzundur."],
+ tips:["“Usul” ve “Yavaş gösterim” bölümlerini birkaç kez izle; kısa, uzun, kısa, uzun hissi kulağına yerleşsin.","Org'un temposu dörtlüğü gösterir; aksaklarda sekizlikler hızlı akar, yavaş başla."],
+ parts:{A:P(5,[2,3],{H:'xxxxx',S:'..x.x',K:'x....'},'D.T.T')}});
+add(5,{t:'Devr-i hindi (7/8: 3+2+2)',sig:[7,8],bpm:65,tg:110,songs:'yedi',
+ g:"Yedi sekizlik, üçlü başta: düm tek tek, düm, tek.",
+ p:["Bir semai ile bir sofyanın birleşmesidir. Say: <b>1-2-3, 1-2, 1-2</b>. Baştaki iki tek hafif vurulur."],
+ parts:{A:P(7,[3,2,2],{H:'xxxxxxx',S:'.gg..x.',K:'x..x...'},'DTTD.T.')}});
+add(5,{t:'Devr-i turan (7/8: 2+2+3)',sig:[7,8],bpm:65,tg:120,songs:'yedi',
+ g:"Aynı yedi sekizlik, üçlü sonda: düm, tek, tek.",
+ p:["Devr-i hindi'nin tersidir. Say: <b>1-2, 1-2, 1-2-3</b>. Karadeniz horonlarının büyük bölümü ve pek çok Rumeli türküsü yedi sekizliktir; horonlarda tempo çok yüksektir.",
+    "Bir şarkıda hangi dizilimin çaldığını anlamak için uzun vuruşun başta mı sonda mı olduğunu dinle."],
+ parts:{A:P(7,[2,2,3],{H:'xxxxxxx',S:'..x.x..',K:'x......'},'D.T.T..')}});
+add(5,{t:'Aksak (9/8: 2+2+2+3)',sig:[9,8],bpm:65,tg:120,songs:'dokuz',
+ g:"Dokuz sekizlik usul: düm te-ke, düm tek tek.",
+ p:["Halk arasında dokuz sekizlik denen ritim. Üç ikili ve sonda bir üçlü: <b>1-2, 1-2, 1-2, 1-2-3</b>. Son grup uzun olduğu için ölçü sonunda küçük bir sarkma duyulur."],
+ parts:{A:P(9,G9,{H:'xxxxxxxxx',S:'..x...x.x',E:'...g.....',K:'x...x....'},'D.tkD.T.T')}});
+add(5,{t:'Roman havası (9/8)',sig:[9,8],bpm:75,tg:130,songs:'dokuz',
+ g:"Karşılama iskeleti: düm, tek, düm, tek tek tek.",
+ p:["Roman havalarında ve Trakya karşılamalarında 1, 3, 5 ve 7. sekizlikler vurguludur; son üçlüde 7-8-9 art arda duyulur. Kick 1 ve 5'te, trampet 3'te ve son üç sekizliktedir."],
+ tips:["Son üç trampeti Re, Mi, Re sırasıyla (işaret, başparmak, işaret) çalmak hızda rahat ettirir."],
+ parts:{A:P(9,G9,{H:'xxxxxxxxx',S:'..x...x.x',E:'.......x.',K:'x...x....'},'D.T.D.TTT')}});
+add(5,{t:'Roman: te-ke süslemeli',sig:[9,8],bpm:55,tg:110,songs:'dokuz',
+ g:"Aralara hafif te-ke'ler girince Roman havası akmaya başlar.",
+ p:["Ana vuruşlar bir önceki dersle aynıdır. Sekizliklerin arasına Re ve Mi tuşlarında çok hafif onaltılıklar eklenir. Yavaş tempoda başla; hız kendiliğinden gelir."],
+ parts:{A:P(18,G18,{H:'x.x.x.x.x.x.x.x.x.',S:'..g.x.g...g.x...x.',E:'...g...g...g..x..g',K:'x.......x.........'})}});
+add(5,{t:'Ağır aksak ve zeybek ağırlığı (9/4)',sig:[9,4],bpm:60,tg:84,songs:'dokuz',
+ g:"Aynı dokuz zaman, bu kez ağır: her zaman bir dörtlük.",
+ p:["Ağır zeybekler dokuz dörtlük, kıvrak zeybekler dokuz sekizlik çalınır. Ağır tempoda aralar genişler; hi-hat saati tutar, düm'ler arasındaki boşluğu aceleye getirmemek asıl beceridir.",
+    "Zeybeklerde vurguların yeri yöreye ve ezgiye göre değişir. Önce ezgiyi dinleyip uzun vuruşun yerini bul."],
+ parts:{A:P(18,G18,{H:'x.x.x.x.x.x.x.x.x.',S:'....x.......x...x.',E:'......g...........',K:'x.......x.........'},'D...t.k.D...T...T.')}});
+add(5,{t:'Curcuna (10/8: 3+2+2+3)',sig:[10,8],bpm:65,tg:110,songs:'on',
+ g:"On sekizlik: düm te-ke, düm tek tek.",
+ p:["Türk sanat müziği şarkılarında ve Kerkük, Harput, Diyarbakır yöresinin türkülerinde çok sevilen usul. Gruplar 3+2+2+3: <b>1-2-3, 1-2, 1-2, 1-2-3</b>.",
+    "İlk grubun sonundaki “te” ile ikinci grubu başlatan “ke” art arda gelir; Re ve Mi parmak sırasıyla çal."],
+ parts:{A:P(10,[3,2,2,3],{H:'xxxxxxxxxx',S:'..x....x.x',E:'...x......',K:'x....x....'},'D.tk.D.T.T')}});
+
+/* 6 · Ataklar */
+function popA(){return P(8,G4,{X:'x.......',H:'.xxxxxxx',S:S24,K:K13});}
+function popB(){return P(8,G4,{H:H8,S:S24,K:K13});}
+add(6,{t:'İniş: crash ve kick',sig:[4,4],bpm:65,tg:100,
+ g:"Her bölümün ilk vuruşunu crash ile işaretle.",
+ p:["Piyasada atak, ritmin içindeki kısa ve vurgulu kesmelere denir; org'lardaki Fill ve Break tuşlarının yaptığı iştir. Bu bölümde kısa vurguları, sonraki bölümde daha uzun geçişleri (fill) çalışacaksın.",
+    "Her atak ve her fill aynı yere iner: bir sonraki ölçünün 1'ine, <b>crash ve kick</b> ile. Önce bu inişi alışkanlık yap. Dört ölçüde bir, 1'de sağ serçe parmak Do♯'e, sol orta parmak Do'ya."],
+ pn:{A:'Crash ile iniş',B:'Ritim'},
+ parts:{A:popA(),B:popB()},seq:['A','B','B','B']});
+add(6,{t:'“Tak-tak” atağı',sig:[4,4],bpm:65,tg:100,
+ g:"Son vuruşta iki sert trampet, ardından crash ile iniş.",
+ p:["Hi-hat son vuruşta susar; sol el Re'ye, sağ el Mi'ye birer sert vuruş yapar. Döngü başa döndüğünde crash seni karşılar."],
+ pn:{A:'Crash ile iniş',B:'Ritim',F:'Atak'},
+ parts:{A:popA(),B:popB(),F:P(8,G4,{H:'xxxxxx..',S:'..x...L.',E:'.......R',K:K13})},seq:['A','B','B','F']});
+add(6,{t:'Kesme: dur ve geri gir',sig:[4,4],bpm:65,tg:100,
+ g:"1'de vur ve sus; son vuruşta “tak-tak” ile geri gir.",
+ p:["Orkestranın birlikte sustuğu yerlerde bateri de susar. Sessizlikte içinden saymayı sürdür: 2, 3, “tak-tak”."],
+ pn:{A:'Crash ile iniş',B:'Ritim',F:'Kesme'},
+ parts:{A:popA(),B:popB(),F:P(8,G4,{X:'x.......',S:'......L.',E:'.......R',K:'x.......'})},seq:['A','B','B','F']});
+add(6,{t:'İtme: erken gelen vurgu',sig:[4,4],bpm:65,tg:100,
+ g:"Crash'i 1'e değil, bir sekizlik önceye vur.",
+ p:["Pop ve arabesk düzenlemelerde vurgu sık sık öne çekilir. “4 ve”deki crash ve kick, bir sonraki ölçünün 1'inin yerini tutar; yeni ölçüde 1'i boş geçip hi-hat ile devam et."],
+ pn:{A:'İtmeden sonra',B:'Ritim',F:'İtme'},
+ parts:{A:P(8,G4,{H:'.xxxxxxx',S:S24,K:'....x...'}),B:popB(),F:P(8,G4,{X:'.......x',H:'xxxxxxx.',S:S24,K:'x...x..x'})},seq:['A','B','B','F']});
+add(6,{t:'Orkestra atağı: düm, tek tek, düm',sig:[4,4],bpm:65,tg:100,
+ g:"Ritmi durdur, dört vurguyu orkestrayla birlikte vur.",
+ p:["Cümle sonlarında bütün orkestranın aynı figürü vurduğu yerlerdir. Bu ölçüde hi-hat yoktur; yalnızca dört vurgu ve aralarındaki sessizlik vardır."],
+ pn:{A:'Crash ile iniş',B:'Ritim',F:'Atak'},
+ parts:{A:popA(),B:popB(),F:P(8,G4,{X:'x.....x.',S:'...L....',E:'....R...',K:'x.....x.'})},seq:['A','B','B','F']});
+add(6,{t:'Düyek atağı',sig:[4,4],bpm:65,tg:100,songs:'duyek',
+ g:"Düyek'in sonunu “tek tek tek” diye kapat.",
+ p:["Ritim düyek'tir. Dördüncü ölçünün son üç sekizliğinde hi-hat susar ve iki el trampette sırayla üç sert vuruş yapar."],
+ pn:{A:'Crash ile düyek',B:'Düyek',F:'Atak'},
+ parts:{A:P(8,G4,{X:'x.......',H:'.xxxxxxx',S:DS,K:K13}),B:P(8,G4,{H:H8,S:DS,K:K13}),F:P(8,G4,{H:'xxxxx...',S:'.x.x.L.L',E:'......R.',K:K13})},seq:['A','B','B','F']});
+function romA(){return P(9,G9,{X:'x........',H:'.xxxxxxxx',S:'..x...x.x',E:'.......x.',K:'x...x....'});}
+function romB(){return P(9,G9,{H:'xxxxxxxxx',S:'..x...x.x',E:'.......x.',K:'x...x....'});}
+function romF(){return P(9,G9,{X:'x........',S:'..X...L.L',E:'.......R.',K:'x...x....'});}
+add(6,{t:'Roman atağı (9/8)',sig:[9,8],bpm:70,tg:125,songs:'dokuz',
+ g:"Hi-hat susar; düm, tek, düm, tek tek tek çıplak ve sert vurulur.",
+ p:["Roman havalarında cümle sonlarında orkestra ritmin iskeletini birlikte vurur. Aynı vuruşlar, hi-hat olmadan ve daha sert."],
+ pn:{A:'Crash ile Roman',B:'Roman',F:'Atak'},
+ parts:{A:romA(),B:romB(),F:romF()},seq:['A','B','B','F']});
+
+/* 7 · Fill'ler */
+add(7,{t:'İlk fill: dört onaltılık',sig:[4,4],bpm:60,tg:90,
+ g:"Son vuruşu dört hızlı trampetle doldur.",
+ p:["Fill, bir bölümden diğerine geçerken ritmin yerini kısa süreliğine alan davul cümlesidir. Genellikle dördüncü ya da sekizinci ölçünün sonunda çalınır ve bir sonraki ölçünün 1'inde crash ile biter.",
+    "Klavyede hızlı vuruşlar iki elle sırayla çalınır: sol işaret Re'de, sağ işaret Mi'de. Sağ el hi-hat'i bırakıp bir tuş sola iner."],
+ tips:["Fill ne kadar parlak olursa olsun tempo değişmemeli; metronomu açık tut.","Önce yalnız fill ölçüsünü yavaşça, sonra dört ölçünün tamamını çal."],
+ pn:{A:'Crash ile iniş',B:'Ritim',F:'Fill'},
+ parts:{A:popA(),B:popB(),F:P(16,G16,{H:'x.x.x.x.x.x.....',S:'....x.......l.l.',E:'.............r.r',K:'x.......x.......'})},seq:['A','B','B','F']});
+add(7,{t:'Yarım ölçü trampet',sig:[4,4],bpm:60,tg:90,
+ g:"Üçüncü ve dördüncü vuruşu sekiz onaltılıkla doldur.",
+ pn:{A:'Crash ile iniş',B:'Ritim',F:'Fill'},
+ parts:{A:popA(),B:popB(),F:P(16,G16,{H:'x.x.x.x.........',S:'....x...l.l.l.l.',E:'.........r.r.r.r',K:'x...............'})},seq:['A','B','B','F']});
+add(7,{t:'Tom inişi: sekizliklerle',sig:[4,4],bpm:65,tg:100,
+ g:"Trampetten yer tomuna ikişer vuruşla in.",
+ p:["Tomlar beyaz tuşlarda sağa doğru incelir: Sol (Tom 3, kalın), Si (Tom 2), Re (Tom 1, ince). İniş için sağdan sola gelinir. Her tuşa iki el sırayla vurur."],
+ pn:{A:'Crash ile iniş',B:'Ritim',F:'Fill'},
+ parts:{A:popA(),B:popB(),F:P(8,G4,{T1:'..lr....',T2:'....lr..',T3:'......lr',S:'lr......'})},seq:['A','B','B','F']});
+add(7,{t:'Trampetten tomlara',sig:[4,4],bpm:60,tg:90,
+ g:"Üçüncü vuruş trampette, dördüncü vuruş tomlarda.",
+ pn:{A:'Crash ile iniş',B:'Ritim',F:'Fill'},
+ parts:{A:popA(),B:popB(),F:P(16,G16,{H:'x.x.x.x.........',T1:'............lr..',T3:'..............lr',S:'....x...l.l.....',E:'.........r.r....',K:'x...............'})},seq:['A','B','B','F']});
+add(7,{t:'Tam ölçü tom turu',sig:[4,4],bpm:55,tg:85,
+ g:"Dörder vuruşla trampet, Tom 1, Tom 2, Tom 3.",
+ p:["Rock müziğin en bilinen fill'i. Trampette sol el Re, sağ el Mi tuşundadır; tomlarda iki el aynı tuşa sırayla vurur."],
+ pn:{A:'Crash ile iniş',B:'Ritim',F:'Fill'},
+ parts:{A:popA(),B:popB(),F:P(16,G16,{T1:'....lrlr........',T2:'........lrlr....',T3:'............lrlr',S:'l.l.............',E:'.r.r............'})},seq:['A','B','B','F']});
+add(7,{t:'Senkoplu fill',sig:[4,4],bpm:60,tg:90,
+ g:"İkişerli vuruşların arasına birer boşluk koy.",
+ p:["Vuruşlar art arda değil, “tak-ka, tom-tom, tom-tom” diye aralıklı gelir. Boşluklarda içinden saymayı bırakma."],
+ pn:{A:'Crash ile iniş',B:'Ritim',F:'Fill'},
+ parts:{A:popA(),B:popB(),F:P(16,G16,{H:'x.x.x.x.........',T1:'...........lr...',T3:'..............lr',S:'....x...l.......',E:'.........r......',K:'x...............'})},seq:['A','B','B','F']});
+add(7,{t:'Üçlemeli fill',sig:[4,4],bpm:55,tg:80,
+ g:"Her vuruşu üçe böl: ta-ki-ta, ta-ki-ta.",
+ p:["Üçleme, bir vuruşa üç eşit nota sığdırmaktır. Düz ritmin içinde üçlemeli fill kısa bir yuvarlanma duygusu verir; slow ve arabesk parçalarda çok kullanılır."],
+ pn:{A:'Crash ile iniş',B:'Ritim',F:'Fill'},
+ parts:{A:popA(),B:popB(),F:P(12,[3,3,3,3],{T1:'...rlr......',T2:'......lrl...',T3:'.........rlr',S:'l.l.........',E:'.r..........'})},seq:['A','B','B','F']});
+add(7,{t:"Vals fill'i (3/4)",sig:[3,4],bpm:80,tg:120,songs:'vals',
+ g:"Üçüncü vuruşu dört onaltılıkla doldur.",
+ pn:{A:'Crash ile vals',B:'Vals',F:'Fill'},
+ parts:{A:P(6,[2,2,2],{X:'x.....',H:'..x.x.',R:'..x.x.',K:'x.....'}),B:P(6,[2,2,2],{H:'x.x.x.',R:'..x.x.',K:'x.....'}),F:P(12,[4,4,4],{H:'x...x.......',S:'........l.l.',E:'.........r.r',R:'....x.......',K:'x...........'})},seq:['A','B','B','F']});
+add(7,{t:"6/8 fill'i",sig:[6,8],bu:3,bpm:48,tg:64,songs:'alti',
+ g:"İkinci üçlüyü tak, tom, tom diye in.",
+ pn:{A:'Crash ile 6/8',B:'6/8',F:'Fill'},
+ parts:{A:P(6,[3,3],{X:'x.....',H:'.xxxxx',S:'...x..',K:'x.....'}),B:P(6,[3,3],{H:'xxxxxx',S:'...x..',K:'x.....'}),F:P(6,[3,3],{H:'xxx...',T1:'....r.',T3:'.....l',S:'...l..',K:'x.....'})},seq:['A','B','B','F']});
+add(7,{t:"9/8 fill'i: son üçlüde tomlar",sig:[9,8],bpm:70,tg:120,songs:'dokuz',
+ g:"Uzun grupta üç tom, sonra crash.",
+ pn:{A:'Crash ile Roman',B:'Roman',F:'Fill'},
+ parts:{A:romA(),B:romB(),F:P(9,G9,{H:'xxxxxx...',T1:'......r..',T2:'.......l.',T3:'........r',S:'..x......',K:'x...x....'})},seq:['A','B','B','F']});
+add(7,{t:"9/8 fill'i: onaltılık yuvarlama",sig:[9,8],bpm:60,tg:110,songs:'dokuz',
+ g:"Son üçlüyü altı onaltılıkla doldur.",
+ pn:{A:'Crash ile Roman',B:'Roman',F:'Fill'},
+ parts:{A:romA(),B:romB(),F:P(18,G18,{H:'x.x.x.x.x.x.......',S:'....x.......l.l.l.',E:'.............r.r.r',K:'x.......x.........'})},seq:['A','B','B','F']});
+add(7,{t:"7/8 fill'i",sig:[7,8],bpm:65,tg:110,songs:'yedi',
+ g:"Son iki ikiliyi tomlarla in.",
+ pn:{A:'Crash ile 7/8',B:'Devr-i hindi',F:'Fill'},
+ parts:{A:P(7,[3,2,2],{X:'x......',H:'.xxxxxx',S:'.gg..x.',K:'x..x...'}),B:P(7,[3,2,2],{H:'xxxxxxx',S:'.gg..x.',K:'x..x...'}),F:P(7,[3,2,2],{H:'xxx....',T1:'....r..',T2:'.....r.',T3:'......l',S:'.gg....',K:'x..x...'})},seq:['A','B','B','F']});
+
+/* 8 · Şarkıya eşlik */
+add(8,{t:'Şarkının ritmini bul',
+ g:"Altı adımda bir şarkının hangi ritimle çalındığını çıkar.",
+ p:["<b>1.</b> Şarkıyı aç, ayağınla nabzı tut. Nabız eşit yürüyorsa düz, bir yerde topallıyorsa aksak bir ritimdir.",
+    "<b>2.</b> Kuvvetli vuruştan kuvvetli vuruşa say. 2 ya da 4'te dönüyorsa 2/4 veya 4/4, 3'te dönüyorsa vals, “1-2-3, 1-2-3” diye yuvarlanıyorsa 6/8.",
+    "<b>3.</b> Aksaksa kısa ve uzun vuruşları say. Kısa–uzun 5/8, üç kısa bir uzun 9/8, uzun–kısa–kısa–uzun 10/8, üç vuruşun biri uzunsa 7/8.",
+    "<b>4.</b> Bas ve davulun kalın vuruşlarını (düm) dinle. Düm'lerin yeri hangi kalıbı seçeceğini söyler.",
+    "<b>5.</b> <a href=\"#araclar\">Tap Tempo</a> ile hızı ölç; org'un ve programın temposunu aynı sayıya getir.",
+    "<b>6.</b> Önce yalnız düm ve tek (sol el) ile eşlik et. Oturunca hi-hat'i ekle. Fill'i en son, söz aralarına koy.",
+    "Türlere ve örnek eserlere göre hazır liste <a href=\"#sarkilar\">Şarkılar</a> sayfasında."]});
+add(8,{t:'Şarkı formu: nerede ne çalınır',
+ g:"Ritim şarkının bölümlerine göre açılır ve kapanır.",
+ p:["<b>Giriş.</b> Hafif başla; yalnız hi-hat ya da çember yeter.",
+    "<b>Söz.</b> Sade ritim, kapalı hi-hat. Solistin önüne geçme; fill'ler kısa olsun.",
+    "<b>Nakarat.</b> Crash ile gir, ride'a ya da açık hi-hat'e geç, kick'i doldur.",
+    "<b>Ara nağme.</b> Ritim dolu çalar, ataklar orkestrayla birlikte vurulur.",
+    "<b>Bitiş.</b> Son cümlede atak, son notada crash ve kick.",
+    "Cümleler çoğunlukla dört ya da sekiz ölçüdür. Fill'i dördüncü ya da sekizinci ölçünün sonuna koy; her ölçüde fill çalmak ritmi dağıtır."]});
+add(8,{t:'Pop eşlik: sekiz ölçülük form',sig:[4,4],bpm:65,tg:100,songs:'pop8',
+ g:"Söz, kısa atak, nakarat, tom fill'i ve başa dönüş.",
+ p:["İlk dört ölçü söz bölümüdür: hi-hat ile sade ritim ve sonunda “tak-tak”. Sonraki dört ölçü nakarattır: ride, dolu kick ve tom inişi."],
+ pn:{A:'Söz · crash',B:'Söz',F:'Atak',C:'Nakarat · crash',D:'Nakarat',G:'Tom fill'},
+ parts:{A:popA(),B:popB(),F:P(8,G4,{H:'xxxxxx..',S:'..x...L.',E:'.......R',K:K13}),C:P(8,G4,{X:'x.......',D:'.xxxxxxx',S:S24,K:KDB}),D:P(8,G4,{D:H8,S:S24,K:KDB}),G:P(8,G4,{T1:'..lr....',T2:'....lr..',T3:'......lr',S:'lr......'})},seq:['A','B','B','F','C','D','D','G']});
+add(8,{t:'Oryantal eşlik: sekiz ölçülük form',sig:[4,4],bpm:65,tg:100,songs:'duyek',
+ g:"Düyek, “tek tek tek” atağı, yine düyek ve tom fill'i.",
+ pn:{A:'Düyek · crash',B:'Düyek',F:'Atak',G:'Tom fill'},
+ parts:{A:P(8,G4,{X:'x.......',H:'.xxxxxxx',S:DS,K:K13}),B:P(8,G4,{H:H8,S:DS,K:K13}),F:P(8,G4,{H:'xxxxx...',S:'.x.x.L.L',E:'......R.',K:K13}),G:P(16,G16,{H:'x.x.x.x.........',T1:'............lr..',T3:'..............lr',S:'..x...x.l.l.....',E:'.........r.r....',K:'x...............'})},seq:['A','B','B','F','A','B','B','G']});
+add(8,{t:'Roman eşlik: sekiz ölçülük form (9/8)',sig:[9,8],bpm:70,tg:125,songs:'dokuz',
+ g:"Roman havası, orkestra atağı, yine Roman ve tom fill'i.",
+ pn:{A:'Roman · crash',B:'Roman',F:'Atak',G:'Tom fill'},
+ parts:{A:romA(),B:romB(),F:romF(),G:P(9,G9,{H:'xxxxxx...',T1:'......r..',T2:'.......l.',T3:'........r',S:'..x......',K:'x...x....'})},seq:['A','B','B','F','A','B','B','G']});
+add(8,{t:'Çalışma planı',
+ g:"Her gün 15 dakika, haftada beş gün.",
+ p:["Kısa ve sık çalışmak, uzun ve seyrek çalışmaktan daha hızlı ilerletir.",
+    "<b>3 dakika ısınma.</b> Ders 1.3 (hi-hat) ve 1.4 (8-Beat), yavaş tempoda.",
+    "<b>7 dakika yeni ders.</b> Önce videoyu izle, sonra elleri ayrı, sonra birlikte çal. Dört tur üst üste temiz çalınca tempoyu 5 artır.",
+    "<b>5 dakika şarkıyla eşlik.</b> Şarkılar sayfasından o haftanın ritmine uyan bir eser aç.",
+    "<b>Yol haritası.</b> İlk iki hafta 1. bölüm, üçüncü hafta 2. bölüm, dördüncü hafta 3. ve 4. bölüm, beşinci ve altıncı hafta aksaklar, yedinci hafta ataklar, sekizinci hafta fill'ler. Sonra her hafta bir şarkı."]});
+
+/* ---------- şarkı rehberi ---------- */
+var SONGS=[
+ {k:'pop8',t:'Pop ve rock: 8-Beat',sig:'4/4',tempo:'♩ 70–125',les:['1-4','1-5','1-6'],s:[['Kuzu Kuzu','Tarkan'],['Ele Güne Karşı','MFÖ'],['Hadi Bakalım','Sezen Aksu'],['Senden Daha Güzel','Duman'],['Gülpembe','Barış Manço · ağır'],['Paramparça','Teoman · ağır']],note:"Pop şarkıların büyük çoğunluğu 4/4'tür. Kick'in yerini dinle ve 1.4, 1.5, 1.6'dan uyanı seç."},
+ {k:'disco',t:'Disko ve dans',sig:'4/4',tempo:'♩ 115–130',les:['1-8'],s:[['Bambaşka Biri','Ajda Pekkan'],['Düm Tek Tek','Hadise'],['Yolla','Tarkan'],['Bangır Bangır','Gülşen']]},
+ {k:'duyek',t:'Düyek: oryantal pop',sig:'4/4',tempo:'♩ 90–110',les:['2-2','2-3','2-7'],s:[['Şımarık','Tarkan'],['Şıkıdım','Tarkan'],['Aya Benzer','Mustafa Sandal'],['Padişah','Sibel Can']],note:"Darbukayı dinle. “Düm tek, tek düm, tek” duyuyorsan düyek ailesindesin; başta çift düm varsa baladi (2.4)."},
+ {k:'arabesk',t:'Arabesk ve fantezi: ağır düyek',sig:'4/4',tempo:'♩ 65–95',les:['2-8','1-9'],s:[['Batsın Bu Dünya','Orhan Gencebay'],['Affet','Müslüm Gürses'],['Huzurum Kalmadı','Ferdi Tayfur'],['Mavi Mavi','İbrahim Tatlıses · hareketli']]},
+ {k:'ciftetelli',t:'Çiftetelli',sig:'4/4',tempo:'♩ 80–100',les:['2-6'],s:[['Telgrafın Tellerine Kuşlar mı Konar','İstanbul türküsü'],['Çiftetelli oyun havaları','klarnet taksimli düğün havaları']]},
+ {k:'sofyan',t:'Sofyan: sade 4/4 türküler',sig:'4/4',tempo:'♩ 70–110',les:['2-1'],s:[["Üsküdar'a Gider İken (Kâtibim)",'İstanbul türküsü'],['Çanakkale İçinde','türkü'],['Uzun İnce Bir Yoldayım','Âşık Veysel']]},
+ {k:'halay',t:'Halay ve oyun havası',sig:'2/4',tempo:'♩ 100–140',les:['3-3','3-5','3-1'],s:[["Ankara'nın Bağları",'oyun havası'],['Erik Dalı','oyun havası'],['Misket','Ankara'],['Dombra','oyun havası']],note:"Halayın temposu yöreye göre çok değişir. Ağır başlayıp hızlanan halaylarda tempoyu davulcu gibi sen yükseltirsin."},
+ {k:'vals',t:'Vals ve semai',sig:'3/4',tempo:'♩ 90–150',les:['4-1','4-2'],s:[['Yine Bir Gülnihal','Dede Efendi'],['Aziz İstanbul','Münir Nurettin Selçuk'],['Veda Busesi','Yusuf Nalkesen'],['Mihrabım Diyerek','Avni Anıl'],['Sarmaşık Gülleri','Teoman Alpay']]},
+ {k:'alti',t:'6/8: Azeri ve Kafkas havaları, slow',sig:'6/8',tempo:'♩. 48–110',les:['4-3','4-6','4-5'],s:[['Reyhan','Azerbaycan'],['Ayrılık','Azerbaycan'],['Şeyh Şamil','Kafkas oyun havası']],note:"Azerbaycan ve Kafkas ezgilerinin çoğu 6/8'dir. Ağır slow parçalarda aynı sayım 12/8 olarak sürer (4.5)."},
+ {k:'bes',t:'Türk aksağı',sig:'5/8',tempo:'♩ 80–130',les:['5-1'],s:[["Yemen Türküsü (Burası Muş'tur)",'türkü'],['Gitme','Tarkan'],['Geceler Kara Tren','Nazan Öncel'],['Payduşka havaları','Trakya']],note:"Pop örnekleri müzisyen forumlarından alındı; çalmadan önce “1-2, 1-2-3” diye sayarak doğrula."},
+ {k:'yedi',t:'Devr-i hindi ve devr-i turan',sig:'7/8',tempo:'♩ 90–160',les:['5-2','5-3'],s:[["Çayeli'nden Öteye",'Karadeniz'],['Tabancamın Sapını Gülle Donatacağım','Karadeniz'],['Aman Bre Deryalar','Rumeli'],['Arda Boyları','Rumeli'],['Debreli Hasan','Rumeli'],['Hele Bi Gel','Pinhani · 2+2+3']],note:"Üçlü grubun başta mı sonda mı olduğunu dinle; başta ise 5.2, sonda ise 5.3."},
+ {k:'dokuz',t:'Aksak, Roman havası ve zeybek',sig:'9/8',tempo:'♩ 100–140',les:['5-4','5-5','5-7'],s:[['Çadırımın Üstüne Şıp Dedi Damladı (Rampi Rampi)','Roman havası'],['Mastika','Roman havası'],['Çayır Çimen Geze Geze','Rumeli'],['Tekirdağ ve Kırklareli karşılamaları','Trakya'],['Harmandalı','ağır zeybek · 9/4'],['Blue Rondo à la Turk','Dave Brubeck · caz']],note:"Kıvrak zeybekler 9/8, ağır zeybekler 9/4 çalınır; ağırlar için 5.7'yi aç."},
+ {k:'on',t:'Curcuna',sig:'10/8',tempo:'♩ 90–140',les:['5-8'],s:[['Kimseye Etmem Şikâyet','Kemani Sarkis Efendi'],["Bu Akşam Bütün Meyhanelerini Dolaştım İstanbul'un",'şarkı'],['Akşam Olunca Yârelerim Sızlar','şarkı'],['Derdimi Anlatırdım Issız Geceler Aya','şarkı'],['Al Fadimem','türkü']],note:"Kerkük ve Harput yöresinin türkülerinde curcuna çok yaygındır."}
+];
+var SG={};SONGS.forEach(function(g){SG[g.k]=g;});
+var QUICK=[['Pop','1-4'],['Dans','1-8'],['Oryantal','2-2'],['Çiftetelli','2-6'],['Arabesk','2-8'],['Halay','3-3'],['Oyun havası','3-5'],['Vals','4-1'],['Slow','4-5'],['Horon','5-3'],['Roman','5-5'],['Zeybek','5-7'],['Curcuna','5-8']];
+
+/* ---------- hazırlık ve denetim ---------- */
+function counts(les,p){
+  var out=[],n=les.sig[0],d=les.sig[1],mode=(d===4&&n<=4)?'beat':(les.bu===3?'tri':'aks');
+  var u=mode==='aks'?p.steps/n:1,i=0;
+  p.group.forEach(function(g,gi){
+    for(var k=0;k<g;k++,i++){
+      var s;
+      if(mode==='beat') s=k===0?String(gi+1):(g===2?'+':(g===4?(k===2?'+':'·'):'·'));
+      else if(mode==='tri') s=n===6?String(i+1):(k===0?String(gi+1):'·');
+      else s=(k%u===0)?String(k/u+1):'·';
+      out.push(s);
+    }
+  });
+  return out;
+}
+function prepLesson(les){
+  if(!les.parts) return;
+  les.bu=les.bu||2;
+  if(!les.seq) les.seq=[Object.keys(les.parts)[0]];
+  for(var k in les.parts){
+    var p=les.parts[k];
+    p.order=ORDER.filter(function(id){return p.rows[id];});
+    p.gs=[];
+    p.group.forEach(function(g,gi){for(var j=0;j<g;j++) p.gs.push(j===0?gi:-1);});
+    p.cnt=counts(les,p);
+  }
+}
+LL.forEach(prepLesson);
+function check(){
+  var er=[];
+  LL.forEach(function(l){
+    if(l.songs&&!SG[l.songs]) er.push(l.id+': şarkı grubu yok '+l.songs);
+    if(!l.parts) return;
+    l.seq.forEach(function(k){if(!l.parts[k]) er.push(l.id+': seq '+k);});
+    for(var k in l.parts){
+      var p=l.parts[k],sum=p.group.reduce(function(a,b){return a+b;},0);
+      if(sum!==p.steps) er.push(l.id+'/'+k+': grup toplamı '+sum+'≠'+p.steps);
+      if(p.dum&&p.dum.length!==p.steps) er.push(l.id+'/'+k+': dum '+p.dum.length);
+      for(var r in p.rows){
+        if(!INS[r]) er.push(l.id+'/'+k+': satır '+r);
+        if(p.rows[r].length!==p.steps) er.push(l.id+'/'+k+'/'+r+': '+p.rows[r].length+'≠'+p.steps);
+        if(/[^.xXgGlLrR]/.test(p.rows[r])) er.push(l.id+'/'+k+'/'+r+': karakter');
+      }
+      if(p.cnt.length!==p.steps) er.push(l.id+'/'+k+': sayım');
+    }
+  });
+  SONGS.forEach(function(g){g.les.forEach(function(id){if(!LES[id]) er.push('şarkı '+g.k+': ders '+id);});});
+  QUICK.forEach(function(q){if(!LES[q[1]]) er.push('hızlı: '+q[1]);});
+  return er;
+}
+window.__check=check;
+
+/* ---------- çalma motoru ---------- */
+var PL={on:false,les:null,bpm:80,mode:'listen',hand:'B',metro:true,cin:false,dum:false,sub:false,fixed:false,onEnd:null,bar:0,step:0,next:0,loops:0,max:Infinity,reps:4,endAt:0,phase:'play',vis:[],exp:[],raw:[],adj:0,taps:0,sc:null,timer:0,raf:0,ui:null};
+function barDur(les,bpm){return les.sig[0]*8/les.sig[1]/(les.bu||2)*60/bpm;}
+var SRC='t';
+function baseLat(){
+  var v=SRC==='m'?S.latM:S.lat;
+  return v==null?(AU.lat+(SRC==='m'?0.03:(('ontouchstart' in window)?0.05:0.025))):v;
+}
+function comp(){return baseLat()+PL.adj;}
+function curWin(){
+  var les=PL.les,m=1; if(!les) return 0.15;
+  for(var k in les.parts){m=Math.min(m,barDur(les,PL.bpm)/les.parts[k].steps);}
+  return Math.min(0.16,Math.max(0.06,m*0.45));
+}
+var DUMKEY={D:['K','DÜM'],T:['S','TEK'],t:['S','te'],k:['E','ke']};
+function noteAt(p,id,step){
+  var ch=p.rows[id].charAt(step); if(!ch||ch==='.') return null;
+  var lo=ch.toLowerCase(),gh=lo==='g';
+  return {id:id,m:INS[id].m,hand:lo==='l'?'L':(lo==='r'?'R':INS[id].h),gh:gh,ac:!gh&&ch!==lo};
+}
+function stepHits(p,step,dum){
+  var out=[],i,h;
+  if(dum){
+    var d=p.dum?DUMKEY[p.dum.charAt(step)]:null;
+    if(d) out.push({id:d[0],m:INS[d[0]].m,hand:'L',gh:false,ac:false,dm:d[1],dc:p.dum.charAt(step)});
+    return out;
+  }
+  for(i=0;i<p.order.length;i++){h=noteAt(p,p.order[i],step);if(h)out.push(h);}
+  return out;
+}
+function start(les,opt){
+  var c=actx(); if(!c){toast('Bu tarayıcı ses çalamıyor.');return false;}
+  stop();
+  PL.les=les;PL.mode='listen';PL.hand='B';PL.dum=false;PL.sub=false;PL.fixed=false;PL.onEnd=null;PL.max=Infinity;PL.reps=4;PL.metro=true;PL.cin=false;PL.ui=null;
+  for(var k in opt) PL[k]=opt[k];
+  PL.on=true;PL.bar=0;PL.step=0;PL.loops=0;PL.vis=[];PL.exp=[];PL.raw=[];PL.adj=0;PL.taps=0;PL.endAt=0;
+  PL.sc={n:0,p:0,g:0,o:0,m:0,x:0};
+  PL.phase=PL.cin?'count':'play';
+  PL.next=c.currentTime+0.14;
+  PL.timer=setInterval(tick,25);tick();
+  PL.raf=requestAnimationFrame(frame);
+  if(PL.ui&&PL.ui.state) PL.ui.state(true);
+  return true;
+}
+function stop(){
+  if(PL.timer){clearInterval(PL.timer);PL.timer=0;}
+  if(PL.raf){cancelAnimationFrame(PL.raf);PL.raf=0;}
+  var was=PL.on;PL.on=false;PL.vis=[];
+  if(AU.ctx) choke(AU.ctx.currentTime);
+  if(was&&PL.ui){if(PL.ui.clear)PL.ui.clear();if(PL.ui.state)PL.ui.state(false);}
+}
+function tick(){
+  var c=AU.ctx; if(!PL.on||!c) return;
+  while(PL.on&&!PL.endAt&&PL.next<c.currentTime+0.13) sched();
+  if(PL.endAt&&c.currentTime>PL.endAt+0.3) finish();
+}
+function sched(){
+  var les=PL.les,t=PL.next,p,sd,gi;
+  if(PL.phase==='count'){
+    p=les.parts[les.seq[0]];sd=barDur(les,PL.bpm)/p.steps;gi=p.gs[PL.step];
+    if(gi>=0) click(t,gi===0);
+    PL.vis.push({t:t,cnt:true,count:gi>=0?gi+1:0,of:p.group.length,gi:gi,lab:gi>=0?String(gi+1):'',hits:[]});
+    PL.next+=sd;if(++PL.step>=p.steps){PL.step=0;PL.phase='play';}
+    return;
+  }
+  var key=les.seq[PL.bar];p=les.parts[key];sd=barDur(les,PL.bpm)/p.steps;gi=p.gs[PL.step];
+  var solo=PL.mode==='solo',hits=stepHits(p,PL.step,PL.dum),i,h;
+  if(PL.metro||solo){if(gi>=0)click(t,gi===0);else if(PL.sub)subtick(t);}
+  for(i=0;i<hits.length;i++){
+    h=hits[i];
+    if(PL.dum){
+      if(h.dc==='D')SND.dD(t,1);else if(h.dc==='T')SND.dT(t,0.95);else if(h.dc==='t')SND.dT(t,0.6);else SND.dK(t,0.7);
+      continue;
+    }
+    h.mine=PL.mode!=='listen'&&(PL.hand==='B'||PL.hand===h.hand);
+    if(!(solo&&h.mine)) SND[h.id](t,h.gh?0.3:(h.ac?1:0.78));
+    if(h.mine){PL.exp.push({t:t,f:INS[h.id].f,key:key,row:h.id,step:PL.step,hit:0,miss:0});PL.sc.n++;}
+  }
+  PL.vis.push({t:t,key:key,step:PL.step,bar:PL.bar,gi:gi,lab:p.cnt[PL.step],hits:hits,first:PL.step===0});
+  PL.next+=sd;
+  if(++PL.step>=p.steps){
+    PL.step=0;
+    if(++PL.bar>=les.seq.length){
+      PL.bar=0;PL.loops++;
+      if(PL.loops>=PL.max){
+        if(PL.fixed||PL.taps>0) PL.endAt=PL.next;
+        else{PL.max+=PL.reps;PL.exp=[];PL.sc={n:0,p:0,g:0,o:0,m:0,x:0};}
+      }
+    }
+  }
+}
+/* henüz planlanmamış, yaklaşan vuruşlar: düşen notalar için */
+function future(hor){
+  var out=[],les=PL.les,c=AU.ctx; if(!PL.on||!les||!c||PL.endAt) return out;
+  var t=PL.next,bar=PL.bar,step=PL.step,phase=PL.phase,loops=PL.loops,lim=c.currentTime+hor,n=0,p,sd,gi;
+  while(t<lim&&n++<300){
+    p=phase==='count'?les.parts[les.seq[0]]:les.parts[les.seq[bar]];
+    sd=barDur(les,PL.bpm)/p.steps;gi=p.gs[step];
+    if(phase==='count'){
+      out.push({t:t,gi:gi,lab:gi>=0?String(gi+1):'',hits:[]});
+      if(++step>=p.steps){step=0;phase='play';}
+    }else{
+      out.push({t:t,gi:gi,lab:p.cnt[step],hits:stepHits(p,step,PL.dum)});
+      if(++step>=p.steps){step=0;if(++bar>=les.seq.length){bar=0;loops++;if(loops>=PL.max&&(PL.fixed||PL.taps>0)){break;}}}
+    }
+    t+=sd;
+  }
+  return out;
+}
+function frame(){
+  PL.raf=requestAnimationFrame(frame);
+  var c=AU.ctx; if(!c||!PL.on) return;
+  var now=c.currentTime-AU.lat*0.5;
+  while(PL.vis.length&&PL.vis[0].t<=now){var ev=PL.vis.shift();if(PL.ui&&PL.ui.step)PL.ui.step(ev);}
+  if(PL.ui&&PL.ui.draw) PL.ui.draw(now);
+  if(PL.mode!=='listen'){
+    var lim=c.currentTime-comp()-curWin();
+    for(var i=0;i<PL.exp.length;i++){var e=PL.exp[i];if(!e.hit&&!e.miss&&e.t<lim){e.miss=1;PL.sc.m++;if(PL.ui&&PL.ui.mark)PL.ui.mark(e,'m');}}
+    if(PL.exp.length>600) PL.exp=PL.exp.filter(function(e){return !e.hit&&!e.miss;});
+  }
+}
+function finish(){
+  var sc=PL.sc,ui=PL.ui,les=PL.les,raw=PL.raw,taps=PL.taps,mode=PL.mode,cb=PL.onEnd;
+  for(var i=0;i<PL.exp.length;i++){var e=PL.exp[i];if(!e.hit&&!e.miss)sc.m++;}
+  stop();
+  if(mode!=='listen'&&taps&&sc.n){
+    if(raw.length>=4){var md=median(raw);sc.p=0;sc.g=0;sc.o=0;raw.forEach(function(x){var a=Math.abs(x-md);if(a<=0.05)sc.p++;else if(a<=0.1)sc.g++;else sc.o++;});}
+    var acc=clamp((sc.p+0.75*sc.g+0.4*sc.o)/(sc.n+0.5*sc.x),0,1);
+    var stars=acc>=0.9?3:(acc>=0.75?2:(acc>=0.55?1:0));
+    if(raw.length>=6){S[SRC==='m'?'latM':'lat']=clamp(0.5*baseLat()+0.5*median(raw),0,0.3);}
+    if(les&&LES[les.id]){if(stars>(S.stars[les.id]||0))S.stars[les.id]=stars;if(stars>=1)S.done[les.id]=1;}
+    save();
+    if(ui&&ui.result) ui.result({acc:acc,stars:stars,sc:sc});
+  }
+  if(cb) cb();
+}
+/* bir vuruş: ekrandaki ped, bilgisayar klavyesi ya da MIDI klavye */
+function tap(id,ev,vel,src){
+  var c=actx(); if(!c) return;
+  SRC=src==='midi'?'m':'t';
+  var now=c.currentTime,t=now;
+  if(ev&&ev.timeStamp){var d=(performance.now()-ev.timeStamp)/1000;if(d>0&&d<0.3)t=now-d;}
+  if(SND[id]&&!(src==='midi'&&S.echo===false)) SND[id](now+0.002,vel||0.85);
+  var ins=INS[id];
+  if(ins){lightKey(ins.m,ins.h);flashPad(id);}
+  if(!ins||!PL.on||PL.mode==='listen'||PL.phase==='count'||PL.dum) return;
+  PL.taps++;
+  var cp=comp(),win=curWin(),best=null,bd=1e9;
+  for(var i=0;i<PL.exp.length;i++){
+    var e=PL.exp[i]; if(e.hit||e.miss||e.f!==ins.f) continue;
+    var dd=Math.abs(t-cp-e.t); if(dd<bd&&dd<=win){bd=dd;best=e;}
+  }
+  if(!best){PL.sc.x++;return;}
+  best.hit=1;
+  var rw=t-best.t;PL.raw.push(rw);
+  if(PL.raw.length>=5){PL.adj=clamp(median(PL.raw.slice(-14))-baseLat(),-0.12,0.22);}
+  var off=rw-comp(),ad=Math.abs(off),gr=ad<=0.05?'p':(ad<=0.1?'g':'o');
+  PL.sc[gr]++;
+  if(PL.ui&&PL.ui.mark) PL.ui.mark(best,gr,off);
+}
+
+/* ---------- ortak görünüm parçaları ---------- */
+var ICON_PLAY='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3l12 7-12 7z"/></svg>';
+var ICON_STOP='<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="4" width="12" height="12" rx="1.5"/></svg>';
+var toastT=0;
+function toast(msg){
+  var el=$('#toast'); if(!el){el=document.createElement('div');el.id='toast';el.setAttribute('role','status');el.style.cssText='position:fixed;left:16px;right:16px;bottom:84px;z-index:50;padding:10px 14px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:14px;text-align:center';document.body.appendChild(el);}
+  el.textContent=msg;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){el.hidden=true;},2600);
+}
+function noteName(m){return NOTE[m%12];}
+function isBlack(m){return [1,3,6,8,10].indexOf(m%12)>=0;}
+function kbHTML(lo,hi,opt){
+  opt=opt||{};
+  var whites=[],m;for(m=lo;m<=hi;m++) if(!isBlack(m)) whites.push(m);
+  var W=whites.length,ww=100/W,bw=ww*0.62,h='<div class="kb">';
+  for(m=lo;m<=hi;m++){
+    var g=GM[m]||['','',''],blk=isBlack(m),left,wd;
+    if(blk){left=whites.indexOf(m+1)*ww-bw/2;wd=bw;}else{left=whites.indexOf(m)*ww;wd=ww;}
+    var off=opt.used&&!opt.used[m];
+    h+='<button class="k '+(blk?'b':'w')+(off?' off':'')+'" data-m="'+m+'" style="left:'+left.toFixed(3)+'%;width:'+wd.toFixed(3)+'%" aria-label="'+noteName(m)+': '+g[1]+'">'+
+       '<span class="kd">'+g[0]+'</span>'+(opt.fingers&&FING[m]?'<span class="kf">'+FING[m]+'</span>':'')+'<span class="kn">'+noteName(m)+'</span></button>';
+  }
+  return h+'</div>';
+}
+function lessonKb(les,fingers){
+  var used=null;
+  if(les&&les.parts){used={};for(var k in les.parts)for(var r in les.parts[k].rows)used[INS[r].m]=1;}
+  return '<div class="kbw">'+kbHTML(36,52,{used:used,fingers:fingers})+
+    '<div class="zones"><span class="L" style="left:0;width:30%">SOL EL</span><span class="R" style="left:30%;width:40%">SAĞ EL</span></div></div>';
+}
+function lightKey(m,hand){
+  $$('.k[data-m="'+m+'"]').forEach(function(k){
+    if(k.offsetParent===null) return;
+    if(!k.classList.contains('show')){k.classList.remove('L','R');k.classList.add(hand);}
+    k.classList.add('lit');
+    clearTimeout(k._t);k._t=setTimeout(function(){k.classList.remove('lit');if(!k.classList.contains('show'))k.classList.remove('L','R');},130);
+  });
+}
+function flashPad(id){
+  var p=$('.pad[data-i="'+id+'"]'); if(!p) return;
+  p.classList.add('hit');clearTimeout(p._t);p._t=setTimeout(function(){p.classList.remove('hit');},110);
+}
+var DUMTXT={D:['D','üm'],T:['T','ek'],t:['t','e'],k:['k','e']};
+function cellsRow(p,fn){
+  var h='',i=0;
+  p.group.forEach(function(g,gi){if(gi)h+='<i class="gsp"></i>';for(var k=0;k<g;k++,i++)h+=fn(i);});
+  return h;
+}
+function gridHTML(les,key){
+  var p=les.parts[key];
+  var cols='var(--lab) '+p.group.map(function(g){return 'repeat('+g+',minmax(0,1fr))';}).join(' var(--gsp) ');
+  var h='<div class="grid" data-part="'+key+'" style="grid-template-columns:'+cols+'" role="img" aria-label="Ritim ızgarası">';
+  h+='<div class="gl">say</div>'+cellsRow(p,function(i){return '<div class="cn'+(p.gs[i]>=0?' b':'')+'" data-s="'+i+'">'+p.cnt[i]+'</div>';});
+  if(p.dum) h+='<div class="gl">usul</div>'+cellsRow(p,function(i){
+    var ch=p.dum.charAt(i),tx=DUMTXT[ch];
+    return '<div class="dm'+(ch==='D'?' D':(tx?' T':''))+(p.steps>10?' sm':'')+'" data-s="'+i+'">'+(tx?tx[0]+'<span>'+tx[1]+'</span>':'')+'</div>';
+  });
+  p.order.forEach(function(id){
+    var ins=INS[id];
+    h+='<div class="gl" title="'+ins.n+' · '+noteName(ins.m)+'"><b>'+ins.s+'</b><span>'+ins.n+' · '+noteName(ins.m)+'</span></div>'+cellsRow(p,function(i){
+      var ch=p.rows[id].charAt(i);
+      if(ch==='.') return '<div class="c" data-r="'+id+'" data-s="'+i+'"></div>';
+      var lo=ch.toLowerCase(),hand=lo==='l'?'L':(lo==='r'?'R':ins.h);
+      return '<div class="c n '+hand+(lo==='g'?' gh':(ch!==lo?' ac':''))+'" data-r="'+id+'" data-s="'+i+'"></div>';
+    });
+  });
+  return h+'</div>';
+}
+function indexGrids(root){
+  var g={};
+  $$('.grid',root).forEach(function(el){
+    var cols=[],cell={};
+    $$('[data-s]',el).forEach(function(c){
+      var s=+c.getAttribute('data-s');(cols[s]=cols[s]||[]).push(c);
+      var r=c.getAttribute('data-r');if(r){(cell[r]=cell[r]||[])[s]=c;}
+    });
+    g[el.getAttribute('data-part')]={el:el,cols:cols,cell:cell};
+  });
+  return g;
+}
+function dumText(p){
+  if(!p.dum) return '';
+  var map={D:'düm',T:'tek',t:'te',k:'ke'},out=[];
+  for(var i=0;i<p.dum.length;i++){var ch=p.dum.charAt(i);if(map[ch])out.push(map[ch]);}
+  return out.join(' ');
+}
+function unitTxt(les){return les.bu===3?'♩.':'♩';}
+
+/* ---------- ana sayfa ---------- */
+function renderHome(){
+  var done=LL.filter(function(l){return S.done[l.id];}).length;
+  $('#prog').innerHTML='<b>'+done+'</b> / '+LL.length+' ders';
+  var li=S.last&&LES[S.last]?LL.indexOf(LES[S.last]):-1,next=null;
+  if(li>=0&&!S.done[S.last]) next=LES[S.last];
+  if(!next) next=LL.filter(function(l,i){return i>li&&!S.done[l.id];})[0]||LL.filter(function(l){return !S.done[l.id];})[0]||LL[0];
+  $('#cont').innerHTML='<a class="cont" href="#ders-'+next.id+'"><span class="eyebrow">'+(done||S.last?'Kaldığın yer':'Buradan başla')+'</span><b>'+next.no+' · '+next.t+'</b><span class="go">Dersi aç ›</span></a>';
+  $('#mods').innerHTML=MODS.map(function(m,mi){
+    var ls=LL.filter(function(l){return l.m===mi;}),d=ls.filter(function(l){return S.done[l.id];}).length;
+    return '<section class="mod"><header><span class="mn">'+mi+'</span><div><h2>'+m.t+'</h2><p>'+m.d+'</p></div><span class="mp">'+d+' / '+ls.length+'</span></header><ul>'+
+      ls.map(function(l){
+        var st=S.stars[l.id]||0;
+        return '<li><a class="lr'+(S.done[l.id]?' dn':'')+'" href="#ders-'+l.id+'"><span class="ln">'+l.no+'</span><span class="lt">'+l.t+'</span>'+
+          (l.sig?'<span class="sg">'+l.sig[0]+'/'+l.sig[1]+'</span>':'<span class="sg i">bilgi</span>')+
+          '<span class="ls">'+(st?'★★★'.slice(0,st):(S.done[l.id]?'<i class="ck">✓</i>':''))+'</span></a></li>';
+      }).join('')+'</ul></section>';
+  }).join('');
+  $('#homeMidi').innerHTML=midiBoxHTML();midiUI();
+}
+
+/* ---------- sesli anlatım ---------- */
+var TT={c:null,wait:null,on:null,seq:0,bad:0,ss:('speechSynthesis' in window)&&(typeof SpeechSynthesisUtterance!=='undefined')};
+try{
+  if(window.claude&&window.claude.use){
+    TT.wait=window.claude.use('tts').then(function(t){
+      TT.wait=null;
+      if(!t) return; TT.c=t;
+      try{t.onLine(function(e){if(TT.on)TT.on(e);});}catch(e2){}
+    }).catch(function(){TT.wait=null;});
+  }
+}catch(e){}
+var NUM=['sıfır','bir','iki','üç','dört','beş','altı','yedi','sekiz','dokuz','on','on bir','on iki'];
+var SAY=[[/hi-hat/gi,'hayhet'],[/\bkick/gi,'kik'],[/\bcrash/gi,'kıraş'],[/\bride/gi,'rayd'],[/\bfill/gi,'fil'],[/\brock\b/gi,'rok'],[/\bslow\b/gi,'silov'],[/\bBreak\b/g,'bıreyk'],[/8-Beat/g,'eyt bit'],[/General MIDI/g,'ceneral midi'],[/\bGM\b/g,'ceneral midi'],[/\bMIDI\b/g,'midi'],[/Drum Kit/g,'dıram kit'],[/Standard Kit/g,'standart kit'],[/Bluetooth/g,'blutut'],[/Tap Tempo/g,'tep tempo'],[/\(Style, ACMP, Rhythm\)/g,''],[/\(Touch\)/g,''],[/\(Drums, Davul ya da standart kit\)/g,''],[/\bOctave\b/g,'oktav'],[/\bTranspose\b/g,'transpoz'],[/Oriental ve Turkish/g,'oryantal ve Türk']];
+function spk(s){
+  s=String(s).replace(/<[^>]+>/g,'');
+  s=s.replace(/♩\./g,'noktalı dörtlük').replace(/♩/g,'dörtlük').replace(/♯/g,' diyez');
+  s=s.replace(/(\d+)\/(\d+)/g,function(m,a,b){return (NUM[+a]||a)+' '+(b==='4'?'dörtlük':(b==='8'?'sekizlik':b));});
+  s=s.replace(/(\d)\+(?=\d)/g,'$1 artı ').replace(/(\d+)\.(\d+)/g,'$1 nokta $2');
+  for(var i=0;i<SAY.length;i++) s=s.replace(SAY[i][0],SAY[i][1]);
+  s=s.replace(/([0-9A-Za-zÇĞİÖŞÜçğıöşü])-(?=[0-9A-Za-zÇĞİÖŞÜçğıöşü])/g,'$1 ');
+  return s.replace(/[“”›‹]/g,'').replace(/·/g,',').replace(/\s+/g,' ').trim();
+}
+function trVoice(){
+  try{var vs=speechSynthesis.getVoices()||[];for(var i=0;i<vs.length;i++)if(/^tr/i.test(vs[i].lang))return vs[i];}catch(e){}
+  return null;
+}
+try{if(TT.ss)speechSynthesis.getVoices();}catch(e){}
+function wait(ms,tok){
+  return new Promise(function(res){
+    var t0=Date.now();
+    (function w(){var left=ms-(Date.now()-t0);if(tok!==VP.token||left<=0)return res();setTimeout(w,Math.min(100,left));})();
+  });
+}
+function ssSpeak(text){
+  return new Promise(function(res){
+    var done=false,began=false,tm=0,t2=0,fin=function(ok){if(!done){done=true;clearTimeout(tm);clearTimeout(t2);res(ok!==false);}};
+    try{
+      var u=new SpeechSynthesisUtterance(text),v=trVoice();
+      u.lang='tr-TR';u.rate=1;if(v)u.voice=v;
+      u.onstart=function(){began=true;};
+      u.onend=function(){fin(true);};
+      u.onerror=function(){fin(false);};
+      tm=setTimeout(function(){fin(began);},Math.max(7000,text.length*190));
+      t2=setTimeout(function(){
+        if(done||began) return;
+        var busy=false;try{busy=speechSynthesis.speaking;}catch(e){}
+        if(!busy){try{speechSynthesis.cancel();}catch(e2){}fin(false);}
+      },4000);
+      speechSynthesis.speak(u);
+    }catch(e){fin(false);}
+  });
+}
+/* kayıtlı anlatım: ses dosyaları sayfanın yanındaki ses/ klasöründe durur; yoksa cihazın sesine düşülür */
+var NAR={"f":["ortak","0-1","0-2","0-3","0-4","1-1","1-2","1-3","1-4","1-5","1-6","1-7","1-8","1-9","1-10","1-11","2-1","2-2","2-3","2-4","2-5","2-6","2-7","2-8","3-1","3-2","3-3","3-4","3-5","4-1","4-2","4-3","4-4","4-5","4-6","5-1","5-2","5-3","5-4","5-5","5-6","5-7","5-8","6-1","6-2","6-3","6-4","6-5","6-6","6-7","7-1","7-2","7-3","7-4","7-5","7-6","7-7","7-8","7-9","7-10","7-11","7-12","8-1","8-2","8-3","8-4","8-5","8-6"],"l":{"gc4myz":[0,0.2,3.6],"gtknva":[0,4.25,3.16],"1fx7cl0":[0,7.86,5.4],"1yt3p0v":[0,13.71,3.66],"ezn6go":[0,17.82,8.71],"rb94ah":[0,26.99,1.89],"1xuj09j":[0,29.33,7.29],"1nvplzp":[0,37.06,1.62],"dfr6xo":[0,39.13,2.67],"3rxbc5":[0,42.25,4.06],"1wno6s2":[0,46.76,4.74],"1dh4fp0":[0,51.95,3.55],"1ls7m8k":[0,55.95,5.09],"xsqu5s":[0,61.5,5.21],"10uv7va":[0,67.16,7.24],"9ik3aq":[0,74.85,4.83],"sdww1j":[0,80.13,4.21],"1dyuc1g":[0,84.79,3.82],"17cq4ec":[0,89.07,3.52],"3xw8lt":[0,93.04,7.37],"ln5np5":[1,0.2,3.18],"74x79u":[1,3.83,2.79],"pnpela":[1,7.07,6.49],"hkv9rf":[1,14.01,8.04],"gznutq":[1,22.51,12.3],"bj5rwh":[1,35.26,13.61],"1ngdy8z":[1,49.32,3.94],"1pg4kv0":[1,53.7,4.35],"hd5au8":[1,58.51,7.54],"1mq3c87":[2,0.2,3.05],"wrhemb":[2,3.7,2.96],"jcf4f5":[2,7.11,10.16],"1vr4ea3":[2,17.72,11.45],"1asjevh":[2,29.62,7.08],"tew58y":[16,24.91,3.47],"3w3hbx":[52,18.39,3.54],"a24v43":[52,22.38,3.55],"ttbhzj":[52,26.37,4.45],"1loki39":[13,21.32,5.2],"1vqcsf8":[11,16.81,5.07],"1pfslkz":[14,18.69,4.7],"1ggtpsa":[14,23.84,5.33],"gzijfp":[23,19.99,5.35],"1co5ai0":[2,81.84,4.4],"46aj9l":[2,86.7,4.96],"1yf72wq":[3,0.2,2.88],"1eskkwr":[3,3.53,4.18],"16l0mg8":[3,8.16,5.54],"1d84w3n":[3,14.15,9.95],"1xkmduk":[3,24.55,8.83],"ip5yyq":[3,33.84,5.7],"5stf08":[3,60.22,5.24],"302eis":[3,65.92,6.67],"j9g0hl":[4,0.2,3.45],"fizoh8":[4,4.1,4.07],"1wcorg7":[4,8.62,11.28],"tcukiq":[4,20.36,8.94],"u9wydm":[4,29.75,9.33],"fa06ih":[4,39.53,8.87],"626foz":[4,48.85,6.31],"1sefz34":[4,55.61,6.32],"nakqyt":[5,0.2,2.48],"1akkqvq":[5,3.13,3.27],"5me0hm":[5,6.85,7.43],"kub6ts":[5,14.73,6.66],"111ctel":[5,21.84,1.79],"1yj6hl2":[6,0.2,3.58],"e2m1j":[6,4.23,2.8],"1e4mnz7":[6,7.48,6.97],"uokzpz":[6,14.9,2.73],"a8ghel":[6,18.07,3.95],"pvvzsn":[7,0.2,3.47],"10el2x1":[7,4.12,5.36],"11cy8kc":[7,9.93,5.0],"1jembnn":[7,15.39,3.28],"1b8ztq0":[8,0.2,3.4],"b6q5v":[8,4.05,3.24],"1fxd4zt":[8,7.74,9.98],"1q9zk8t":[8,18.17,5.38],"1czbgc5":[8,24.0,5.2],"1pndmzi":[9,0.2,2.63],"oinx9u":[9,3.28,4.06],"7a719w":[9,7.8,3.13],"17toctt":[9,11.38,4.26],"133ca5w":[10,0.2,3.12],"1sdr8g7":[10,3.77,3.4],"151q964":[10,7.62,7.76],"1mokqv9":[11,0.2,2.7],"1yift4h":[11,3.35,3.29],"gur8k7":[11,7.09,9.27],"g9hhdb":[16,28.83,3.93],"1ndtsh5":[12,0.2,3.53],"2t9w2j":[12,4.18,2.65],"1vmhqdk":[12,7.28,8.44],"hyigh6":[15,17.86,4.46],"1ob5z35":[13,0.2,4.0],"6f7i6y":[13,4.65,5.0],"1ygidbx":[13,10.1,10.77],"nzjyp":[13,31.35,2.1],"i25y32":[13,33.89,3.41],"f98p81":[14,0.2,3.36],"puuuzk":[14,4.01,3.41],"1aep6c":[14,7.87,10.37],"lui9di":[14,29.61,3.43],"1fdb74p":[14,33.49,6.31],"1mqta3k":[15,0.2,3.25],"15alug0":[15,3.9,2.96],"yk1802":[15,7.32,10.09],"gqybg":[15,22.77,5.44],"9wr0nx":[16,0.2,2.39],"hpzdue":[16,3.04,2.66],"1fstwld":[16,6.15,9.71],"1dkf3ke":[16,16.31,8.15],"181fedn":[16,33.21,3.33],"158ecfr":[17,0.2,2.42],"1u9wcpj":[17,3.07,4.17],"59da60":[17,7.68,9.28],"1kyxl4h":[17,17.42,6.83],"1h6v83u":[17,24.7,5.7],"b1xmsw":[18,0.2,3.44],"1cmhqzb":[18,4.09,4.33],"q1dywo":[18,8.88,10.63],"1skt6yp":[18,19.95,4.49],"zontsn":[18,24.9,4.7],"1s8cpnn":[19,0.2,3.29],"1vxohgx":[19,3.94,2.87],"8hqoph":[19,7.25,8.19],"rbiszs":[19,15.9,4.15],"q9mf0v":[20,0.2,2.44],"uwkm18":[20,3.09,2.87],"1w2oupw":[20,6.41,8.67],"c965u4":[28,20.01,4.05],"zcqwnh":[21,0.2,2.76],"1hizgdk":[21,3.41,3.24],"1xcxztn":[21,7.11,11.58],"14wp9bs":[21,19.14,4.57],"jumzsu":[21,24.16,5.42],"inywf6":[22,0.2,2.96],"d104r5":[22,3.61,3.56],"1qkx2zf":[22,7.62,9.47],"nl4mzt":[22,17.54,3.65],"cgxsc5":[23,0.2,3.45],"1noh9um":[23,4.1,3.53],"1ahz2rv":[23,8.08,11.46],"1b6phcl":[23,25.79,4.46],"p18f2c":[24,0.2,2.43],"euttdj":[24,3.08,2.68],"39p7av":[24,6.21,7.0],"100z61s":[24,13.65,3.37],"s3w2ib":[25,0.2,3.61],"jwj076":[25,4.26,3.09],"1sqkcuv":[26,0.2,4.1],"s3dp7b":[26,4.75,3.73],"1nj5ya3":[26,8.93,10.89],"1k0qlhl":[26,20.27,3.8],"wmdld2":[27,0.2,4.07],"1gpc5c9":[27,4.72,4.67],"1xzs40f":[27,9.84,7.67],"1aequdt":[28,0.2,4.68],"1b01qlp":[28,5.33,3.19],"1659yjp":[28,8.97,10.59],"k0sav6":[29,0.2,3.07],"hgmvqa":[29,3.72,3.19],"zo05sx":[29,7.36,10.35],"hdum86":[29,18.16,3.58],"e4005d":[30,0.2,3.42],"28hpjf":[30,4.07,3.94],"khlp60":[31,0.2,2.92],"1f9jdny":[31,3.57,4.0],"1qjvzqg":[31,8.02,11.03],"yxvlqp":[32,0.2,3.15],"1chomkg":[32,3.8,2.98],"1q6tymu":[33,0.2,3.16],"putbu3":[33,3.81,4.3],"fn61nu":[33,8.56,8.49],"76s0xn":[34,0.2,2.78],"18ki04t":[34,3.43,3.19],"zqc7fe":[34,7.07,7.72],"13uvvoq":[35,0.2,3.37],"o7a6z6":[35,4.02,3.63],"17vzamt":[35,8.1,11.94],"1h38mk5":[35,20.49,7.56],"perfr1":[35,28.5,6.73],"3z55nq":[35,35.68,5.41],"1td24ru":[36,0.2,5.05],"1svqpdg":[36,5.7,3.72],"7fr1j9":[36,9.87,8.02],"bvydxp":[37,0.2,5.08],"1f8my5k":[37,5.73,3.45],"1hioobg":[37,9.63,11.78],"sbbqw0":[37,21.86,5.74],"1vegq27":[38,0.2,5.61],"7bceyg":[38,6.26,3.0],"13vqthx":[38,9.71,11.91],"v7f0e2":[42,29.79,4.04],"4g3cwn":[39,0.2,3.47],"10nu5o4":[39,4.12,3.64],"pplh7h":[39,8.21,12.04],"v0vfux":[39,20.71,4.4],"cw91t6":[39,25.55,5.96],"1m9s5lb":[40,0.2,3.34],"1qs05qh":[40,3.99,3.66],"1b9f96t":[40,8.1,10.73],"12anqx2":[41,0.2,4.48],"1l1vrsu":[41,5.13,3.37],"1rvoghv":[41,8.96,11.39],"1s2p1e8":[41,20.8,6.62],"njrdwk":[42,0.2,6.13],"8aybjp":[42,6.78,2.54],"1ic564h":[42,9.77,12.92],"1ewpdge":[42,23.14,6.2],"out1pb":[43,0.2,3.13],"18wdmwn":[43,3.78,3.07],"hw7mpi":[43,7.3,12.21],"l3p9hq":[43,19.95,12.77],"k5coxf":[46,19.26,4.17],"qglf0m":[43,37.79,5.35],"o04hba":[44,0.2,3.01],"17capl":[44,3.66,3.76],"13vv857":[44,7.88,8.11],"p0ge4w":[47,19.1,5.26],"z5v55z":[45,0.2,3.38],"1bfhxrv":[45,4.03,3.39],"19orzt0":[45,7.87,7.77],"xsn1ts":[45,16.08,5.36],"ov418r":[46,0.2,3.59],"c9d6nl":[46,4.24,2.8],"1mti9po":[46,7.49,11.32],"4bic1s":[46,23.89,5.37],"fivz06":[47,0.2,4.22],"1833xhz":[47,4.87,3.64],"15ey8vo":[47,8.97,9.68],"1fg6r1b":[48,0.2,2.75],"18ie1ea":[48,3.4,2.63],"1q4m4ys":[48,6.48,7.92],"h3t7i2":[48,14.85,5.41],"12pseg6":[49,0.2,3.6],"1hvpucz":[49,4.25,4.41],"130tgu3":[49,9.11,7.66],"1n5hkxo":[49,17.23,5.67],"142czoj":[50,0.2,3.35],"10vqye5":[50,4.0,2.91],"1wc1awx":[50,7.37,12.54],"13sqq9f":[50,20.35,8.8],"195m1hq":[50,29.6,4.73],"1njv2h9":[50,34.78,4.57],"zus8ip":[51,0.2,3.37],"xffen9":[51,4.02,3.61],"9bwaoo":[52,0.2,3.53],"15b1x7l":[52,4.18,2.77],"ibk44n":[52,7.4,10.54],"1w75m5v":[52,31.27,4.49],"15dvte7":[53,0.2,3.17],"3udbo8":[53,3.82,3.38],"1hn88jy":[65,8.42,6.4],"6tme7x":[54,0.2,2.99],"nakndz":[54,3.64,3.7],"1iwebib":[54,7.78,7.77],"ufbdlv":[55,0.2,3.03],"mngxvj":[55,3.68,3.0],"17ahpiy":[55,7.14,7.33],"zrfyhu":[56,0.2,2.9],"1acv0x0":[56,3.55,2.57],"6xckdb":[56,6.57,10.24],"c467kh":[57,0.2,3.7],"1yqvanb":[57,4.35,2.72],"h6o8bg":[57,7.52,5.77],"1ltjeef":[57,13.74,5.24],"2k9d7x":[58,0.2,2.74],"ovignh":[58,3.39,2.37],"1sp0bsl":[58,6.21,5.44],"1rxv6vz":[58,12.11,6.94],"e3egcb":[59,0.2,4.01],"v21u9a":[59,4.66,2.57],"1vmfsng":[60,7.74,5.55],"vc41s6":[60,0.2,4.08],"4g0f3b":[60,4.73,2.57],"3nqq2g":[61,0.2,2.7],"uqby9x":[61,3.35,2.09],"yxp8iz":[61,5.89,6.24],"sbw16o":[61,12.58,6.43],"duwyao":[62,0.2,3.26],"1rswt7x":[62,3.91,3.71],"rckw3h":[62,8.07,7.55],"1brdsi8":[62,16.07,12.25],"1j66mhq":[62,28.77,11.73],"z5y9kq":[62,40.95,6.38],"8u59a":[62,47.78,4.72],"ekg383":[62,52.95,7.18],"1lxnbot":[62,60.58,4.15],"12d9er2":[63,0.2,4.17],"iyae2u":[63,4.82,3.14],"17eyscf":[63,8.41,4.17],"19nlzrh":[63,13.03,5.63],"15me8nl":[63,19.11,4.07],"104i73x":[63,23.63,4.57],"8faasq":[63,28.66,3.77],"gmpj6r":[63,32.88,8.26],"yeyd7e":[64,0.2,3.87],"1sg1rjn":[64,4.52,3.72],"58k4xq":[64,8.7,8.65],"11csjlm":[64,17.8,7.71],"1yyjbyx":[66,9.7,6.29],"uluuy6":[65,0.2,4.19],"1cwinzc":[65,4.84,3.13],"yfxioa":[66,0.2,4.99],"1e6glvt":[66,5.64,3.61],"euj3uw":[67,0.2,3.03],"1c8jdeq":[67,3.68,2.72],"1xjva4y":[67,6.85,4.46],"14wlybs":[67,11.76,6.09],"lfzp3v":[67,18.3,9.56],"19sekxh":[67,28.31,6.03],"y45137":[67,34.79,14.21]}};
+var NV={raw:{},buf:{},pend:{},dec:{},bad:{},hold:{},fail:0,dead:false,src:null,fin:null,gain:null};
+function hsh(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36);}
+function narEnt(line){return (NAR&&NAR.l[hsh(spk(line))])||null;}
+function narFetch(fi){
+  if(NV.raw[fi]||NV.buf[fi]||NV.dec[fi]) return Promise.resolve(true);
+  if(NV.bad[fi]||NV.dead||!window.fetch||(NV.hold[fi]&&Date.now()<NV.hold[fi])) return Promise.resolve(false);
+  if(NV.pend[fi]) return NV.pend[fi];
+  var p=fetch('ses/'+NAR.f[fi]+'.mp3').then(function(r){
+    if(!r.ok){if(r.status===404&&++NV.fail>=2)NV.dead=true;throw 0;}
+    return r.arrayBuffer();
+  }).then(function(b){
+    delete NV.pend[fi];
+    if(!b||b.byteLength<2000) throw 0;
+    NV.raw[fi]=b;return true;
+  }).catch(function(){delete NV.pend[fi];delete NV.raw[fi];NV.hold[fi]=Date.now()+15000;return false;});
+  NV.pend[fi]=p;return p;
+}
+function narDecode(fi){
+  if(NV.buf[fi]) return Promise.resolve(true);
+  if(NV.dec[fi]) return NV.dec[fi];
+  var c=AU.ctx,raw=NV.raw[fi];
+  if(!c||!raw) return Promise.resolve(false);
+  delete NV.raw[fi];
+  NV.dec[fi]=new Promise(function(res){
+    var ok=function(b){delete NV.dec[fi];NV.buf[fi]=b;res(true);},no=function(){delete NV.dec[fi];NV.bad[fi]=1;res(false);};
+    try{var p=c.decodeAudioData(raw,ok,no);if(p&&p.catch)p.catch(no);}catch(e){no();}
+  });
+  return NV.dec[fi];
+}
+function narReady(fis){
+  return Promise.all(fis.map(function(fi){return narFetch(fi).then(function(ok){return ok?narDecode(fi):false;});})).then(function(a){return a.every(Boolean);});
+}
+function narFiles(lines){
+  var out=[];
+  (lines||[]).forEach(function(x){var e=narEnt(x);if(e&&out.indexOf(e[0])<0)out.push(e[0]);});
+  return out;
+}
+function narPreload(les){
+  if(!NAR||NV.dead||S.voice===false||S.vsrc==='dev') return;
+  var need=[0],k;
+  VP.segs.forEach(function(sg){narFiles(sg.lines).forEach(function(fi){if(need.indexOf(fi)<0)need.push(fi);});});
+  for(k in NV.buf) if(need.indexOf(+k)<0) delete NV.buf[k];
+  for(k in NV.raw) if(need.indexOf(+k)<0) delete NV.raw[k];
+  need.forEach(function(fi){if(fi!==0||VP.segs.length)narFetch(fi);});
+}
+function narPlay(ent){
+  return new Promise(function(res){
+    var c=AU.ctx,b=NV.buf[ent[0]];
+    if(!c||!b){res(false);return;}
+    if(!NV.gain){NV.gain=c.createGain();NV.gain.gain.value=1;NV.gain.connect(c.destination);}
+    var s=c.createBufferSource(),done=false,tm=0;
+    var fin=function(ok){if(done)return;done=true;clearTimeout(tm);if(NV.src===s){NV.src=null;NV.fin=null;}res(ok);};
+    s.buffer=b;s.connect(NV.gain);s.onended=function(){fin(true);};
+    tm=setTimeout(function(){fin(true);},(ent[2]+0.9)*1000);
+    NV.src=s;NV.fin=fin;
+    try{s.start(c.currentTime+0.03,Math.max(0,ent[1]-0.05),ent[2]+0.2);}catch(e){fin(false);}
+  });
+}
+function narStop(){
+  var s=NV.src,f=NV.fin;NV.src=null;NV.fin=null;
+  if(s){try{s.onended=null;s.stop();}catch(e){}}
+  if(f)f(false);
+}
+function stopSpeech(){
+  TT.on=null;narStop();
+  try{if(TT.c)TT.c.stop();}catch(e){}
+  try{if(TT.ss)speechSynthesis.cancel();}catch(e2){}
+}
+function cap(t){var el=$('#vCap');if(el){el.innerHTML=t||'';el.scrollTop=0;}}
+function big(t,ms){
+  var el=$('#vBig');if(!el)return;
+  el.textContent=t||'';clearTimeout(big.t);
+  if(t&&ms)big.t=setTimeout(function(){el.textContent='';},ms);
+}
+function readMs(line){return clamp(spk(line).length*62,1600,14000);}
+/* satırları sırayla seslendirir: Claude sesi, yoksa tarayıcı sesi, o da yoksa altyazı süresi */
+async function sayLines(lines,onLine,tok){
+  if(!lines||!lines.length) return;
+  var at=-1,fired=-1;
+  function show(k){if(k>at&&tok===VP.token&&lines[k]){at=k;cap(lines[k]);}}
+  function fire(k){show(k);if(k>fired&&tok===VP.token&&lines[k]){fired=k;if(onLine)onLine(k);}}
+  if(S.voice!==false&&S.vsrc!=='dev'&&NAR&&!NV.dead){
+    var ents=lines.map(narEnt);
+    if(ents.every(Boolean)){
+      show(0);
+      var fis=[];ents.forEach(function(e){if(fis.indexOf(e[0])<0)fis.push(e[0]);});
+      var rdy=await Promise.race([narReady(fis),wait(7000,tok).then(function(){return false;})]);
+      if(tok!==VP.token) return;
+      if(rdy){
+        for(var j=0;j<lines.length;j++){
+          fire(j);
+          var pl=await narPlay(ents[j]);
+          if(tok!==VP.token) return;
+          if(!pl) break;
+          await wait(140,tok);
+          if(tok!==VP.token) return;
+        }
+        if(j>=lines.length) return;
+      }
+    }
+  }
+  if(S.voice!==false&&!TT.c&&TT.wait){
+    show(0);
+    await Promise.race([TT.wait,wait(1500,tok)]);
+    if(tok!==VP.token) return;
+  }
+  if(S.voice!==false&&TT.c){
+    var seq=++TT.seq,est=0,tm=0,late=0;
+    lines.forEach(function(x){est+=readMs(x);});
+    try{
+      TT.on=function(e){
+        var m=/^s(\d+)_(\d+)$/.exec(String(e&&e.id));
+        if(m&&+m[1]===seq) fire(+m[2]);
+      };
+      show(0);
+      late=setTimeout(function(){fire(0);},2500);
+      var sp=TT.c.speak(lines.map(function(x,j){return {text:spk(x),language:'tr',id:'s'+seq+'_'+j};}));
+      sp.catch(function(){});
+      await Promise.race([sp,new Promise(function(res){tm=setTimeout(function(){try{TT.c.stop();}catch(e3){}res();},est*2+15000);})]);
+      clearTimeout(tm);clearTimeout(late);
+      if(TT.seq===seq) TT.on=null;
+      show(lines.length-1);
+      return;
+    }catch(e){
+      clearTimeout(tm);clearTimeout(late);
+      if(TT.seq===seq) TT.on=null;
+      if(tok!==VP.token) return;
+      var code=String(e&&e.code||'');
+      if(/stop|cancel/i.test(code)){pauseVideo();return;}
+      if(code==='not_granted') TT.c=null;
+    }
+  }
+  for(var i=(at<0?0:at);i<lines.length;i++){
+    if(tok!==VP.token) return;
+    fire(i);
+    var need=readMs(lines[i]);
+    if(S.voice!==false&&TT.ss){
+      var t0=Date.now();
+      await wait(90,tok);
+      if(tok!==VP.token) return;
+      var ok=await ssSpeak(spk(lines[i])),el=Date.now()-t0;
+      if(!ok||el<need*0.4){if(++TT.bad>=2)TT.ss=false;if(el<need)await wait(need-el,tok);}
+      else TT.bad=0;
+    }else await wait(need,tok);
+  }
+}
+
+/* ---------- MIDI klavye: Bluetooth ve USB ---------- */
+var BLE_SVC='03b80e5a-ede8-4b33-a751-6ce34ec4c700',BLE_CHR='7772e5db-3868-4112-a1a9-f2669d106bf3';
+var MD={dev:null,acc:null,btName:'',usbName:'',n:0,base:(typeof S.midiBase==='number'?S.midiBase:36),learn:false,cand:null,last:null,msg:'',bye:false,all:false,busy:false,quiet:0};
+function midiCan(){
+  var bt=!!(navigator.bluetooth&&navigator.bluetooth.requestDevice),mi=!!navigator.requestMIDIAccess;
+  try{
+    var fp=document.featurePolicy||document.permissionsPolicy;
+    if(fp&&fp.allowsFeature){if(bt&&!fp.allowsFeature('bluetooth'))bt=false;if(mi&&!fp.allowsFeature('midi'))mi=false;}
+  }catch(e){}
+  return {bt:bt,mi:mi};
+}
+function midiBoxHTML(){
+  return '<div class="midi"><div class="mrow"><b>Klavye</b><span class="mstat"></span></div>'+
+    '<div class="mbtn"><button class="btn" data-act="bt">Bluetooth klavye bağla</button><button class="btn" data-act="usb">USB / MIDI ara</button><button class="btn" data-act="map" hidden>Kick tuşunu ayarla</button></div>'+
+    '<label class="chk mecho" hidden><input type="checkbox" data-act="echo"> Klavyeden çalınca davul sesini program versin</label>'+
+    '<p class="hint mhint"></p></div>';
+}
+function midiUI(){
+  var can=midiCan(),on=!!(MD.dev||MD.n),st,hint;
+  if(on){
+    st='Bağlı: '+([MD.dev?MD.btName:'',MD.n?MD.usbName:''].filter(Boolean).join(' + ')||'MIDI klavye');
+    if(MD.learn) hint=MD.cand!=null?('Bastığın tuş Do değil ('+noteName(MD.cand)+'). Kick için klavyenin en solundaki Do tuşuna bas. Yine de bu tuşu istiyorsan aynı tuşa bir kez daha bas.'):'Kurulum: klavyende en soldaki Do tuşuna bas. O tuş kick olur, öbür tuşlar ona göre dizilir.';
+    else if(MD.last!=null){var g=GM[MD.last-MD.base+36];hint='Son basılan tuş: '+noteName(MD.last)+' → '+(g?g[1]:'bu tuşta ses yok. Sesler kaymışsa “Kick tuşunu ayarla”ya bas')+'.';}
+    else hint='Bir tuşa bas. Sesler yanlış tuşlardaysa “Kick tuşunu ayarla”ya bas. Org’un kendi davul sesi de çalıyorsa alttaki kutuyu kapat.';
+  }else{
+    st=MD.busy?'Bağlanıyor…':'Bağlı değil';
+    if(MD.msg) hint=MD.msg;
+    else if(!can.bt&&!can.mi) hint='Bu görünüm klavyeye erişemiyor. Bluetooth MIDI için programı Android’de Chrome ile kendi web adresinden aç; adımlar Araçlar sayfasında.';
+    else if(!can.bt) hint='Bu görünümde Bluetooth kapalı. Kabloyla bağlı klavye için “USB / MIDI ara”ya bas; Bluetooth için programı Chrome’da kendi web adresinden aç.';
+    else hint='Klavyenin Bluetooth’unu aç, düğmeye bas ve listeden klavyeni seç.';
+  }
+  $$('.mstat').forEach(function(e){e.textContent=st;e.classList.toggle('ok',on);});
+  $$('.mhint').forEach(function(e){e.textContent=hint;});
+  $$('.mecho').forEach(function(e){e.hidden=!on;});
+  $$('.midi [data-act="echo"]').forEach(function(e){e.checked=S.echo!==false;});
+  $$('.midi [data-act="map"]').forEach(function(b){b.hidden=!on;b.textContent=MD.learn?'Vazgeç':'Kick tuşunu ayarla';});
+  $$('.midi [data-act="bt"]').forEach(function(b){b.textContent=MD.dev?'Bluetooth bağlantısını kes':(MD.all?'Bluetooth: tüm cihazları göster':'Bluetooth klavye bağla');});
+  subInfo();wakeSync();
+}
+function midiErr(e,kind,stage){
+  var n=e&&e.name||'';
+  if(n==='NotFoundError'){
+    if(kind!=='bt') return 'MIDI cihazı bulunamadı.';
+    if(stage==='conn') return 'Seçtiğin cihazda Bluetooth MIDI bulunamadı. Düğmeye yeniden bas ve listeden klavyeni seç.';
+    return 'Cihaz seçilmedi. Klavyen listede yoktuysa Bluetooth’unun açık olduğunu ve başka bir cihaza bağlı olmadığını kontrol et; düğmeye yeniden basınca yakındaki bütün Bluetooth cihazları listelenir.';
+  }
+  if(n==='SecurityError'||n==='NotAllowedError') return (kind==='bt'?'Bluetooth':'MIDI')+' izni verilmedi ya da bu görünümde kapalı. Chrome’un izin sorusunu onayla; soru hiç çıkmıyorsa programı Chrome’da kendi web adresinden aç.';
+  if(n==='NoAPI') return kind==='bt'?'Bu tarayıcı Bluetooth’a erişemiyor. Android’de Chrome kullan; Claude uygulamasının içinde ve iPhone’da çalışmaz.':'Bu tarayıcı MIDI cihazlarına erişemiyor. Chrome kullan.';
+  if(n==='NetworkError') return 'Klavyeye bağlanılamadı. Klavyeyi kapatıp aç ve yeniden dene.';
+  return 'Bağlantı kurulamadı ('+(n||'bilinmeyen hata')+').';
+}
+function onBleLost(ev){bleLost(ev.target);}
+async function bleAttach(dev){
+  var srv,svc,ch,i;
+  for(i=0;;i++){
+    try{srv=await dev.gatt.connect();break;}
+    catch(e){if(i>=1)throw e;await new Promise(function(r){setTimeout(r,600);});}
+  }
+  svc=await srv.getPrimaryService(BLE_SVC);ch=await svc.getCharacteristic(BLE_CHR);
+  try{await ch.readValue();}catch(e1){}
+  await ch.startNotifications();
+  ch.addEventListener('characteristicvaluechanged',onBle);
+  MD.dev=dev;MD.btName=dev.name||'Bluetooth klavye';MD.msg='';
+}
+function bleLost(dev){
+  var was=MD.dev===dev,n=0;
+  if(was) MD.dev=null;
+  if(MD.bye||!was){MD.bye=false;midiUI();return;}
+  MD.msg='Klavye bağlantısı koptu, yeniden bağlanılıyor…';midiUI();
+  (function again(){
+    if(MD.dev||MD.busy) return;
+    if(++n>3){MD.msg='Klavye bağlantısı koptu. Klavyeyi açıp “Bluetooth klavye bağla”ya yeniden bas.';midiUI();return;}
+    setTimeout(function(){
+      if(MD.dev||MD.busy) return;
+      bleAttach(dev).then(function(){midiUI();},again);
+    },n*1500);
+  })();
+}
+async function btConnect(){
+  if(MD.busy) return;
+  if(MD.dev){MD.bye=true;MD.msg='';try{MD.dev.gatt.disconnect();}catch(e){MD.bye=false;MD.dev=null;midiUI();}return;}
+  actx();MD.msg='';
+  var stage='pick',dev=null;
+  try{
+    if(!navigator.bluetooth||!navigator.bluetooth.requestDevice) throw {name:'NoAPI'};
+    dev=await navigator.bluetooth.requestDevice(MD.all?{acceptAllDevices:true,optionalServices:[BLE_SVC]}:{filters:[{services:[BLE_SVC]}]});
+    stage='conn';MD.busy=true;MD.bye=false;midiUI();
+    dev.addEventListener('gattserverdisconnected',onBleLost);
+    await bleAttach(dev);
+    if(typeof S.midiBase!=='number'){MD.learn=true;MD.cand=null;}
+  }catch(e){
+    MD.dev=null;MD.msg=midiErr(e,'bt',stage);
+    if(stage==='pick'&&e&&e.name==='NotFoundError') MD.all=true;
+    try{if(dev&&dev.gatt&&dev.gatt.connected)dev.gatt.disconnect();}catch(e2){}
+  }
+  MD.busy=false;midiUI();
+}
+async function usbConnect(){
+  actx();MD.msg='';
+  try{
+    if(!navigator.requestMIDIAccess) throw {name:'NoAPI'};
+    var acc=await navigator.requestMIDIAccess();
+    MD.acc=acc;acc.onstatechange=midiHook;midiHook();
+    if(!MD.n) MD.msg='MIDI cihazı bulunamadı. Klavyeyi kabloyla bağla ya da Bluetooth düğmesini kullan.';
+    else if(typeof S.midiBase!=='number'){MD.learn=true;MD.cand=null;}
+  }catch(e){MD.msg=midiErr(e,'usb','pick');}
+  midiUI();
+}
+function midiHook(){
+  var n=0,names=[];
+  if(MD.acc) MD.acc.inputs.forEach(function(inp){inp.onmidimessage=onMidi;n++;names.push(inp.name||'MIDI');});
+  MD.n=n;MD.usbName=names.join(', ');
+  midiUI();
+}
+function onMidi(ev){var d=ev.data;if(d&&d.length>=2)midiMsg(d[0],d[1],d.length>2?d[2]:0,ev);}
+/* Bluetooth MIDI paketi: başlık baytı, sonra her mesajdan önce zaman baytı; "running status" desteklenir */
+function bleParse(dv,cb){
+  var n=dv.byteLength,i=1,st=0,b,s,hi,len;
+  while(i<n){
+    b=dv.getUint8(i);
+    if(b&0x80){
+      if(i+1<n&&(dv.getUint8(i+1)&0x80)){s=dv.getUint8(i+1);if(s<0xF8)st=s;i+=2;}
+      else i+=1;
+      continue;
+    }
+    if(st<0x80||st>=0xF0){i++;continue;}
+    hi=st&0xF0;len=(hi===0xC0||hi===0xD0)?1:2;
+    if(i+len>n) break;
+    cb(st,b,len===2?dv.getUint8(i+1):0);
+    i+=len;
+  }
+}
+function onBle(ev){var v=ev.target&&ev.target.value;if(v)bleParse(v,function(st,d1,d2){midiMsg(st,d1,d2,ev);});}
+function midiMsg(st,d1,d2,ev){if((st&0xF0)===0x90&&d2>0)midiNote(d1,d2,ev);}
+function midiNote(note,vel,ev){
+  MD.last=note;
+  var c=actx();
+  if(MD.learn){
+    if(note%12!==0&&MD.cand!==note){MD.cand=note;midiUI();return;}
+    MD.learn=false;MD.cand=null;MD.base=note;S.midiBase=note;save();
+    if(c)SND.K(c.currentTime+0.002,0.9);
+    lightKey(36,'L');toast('Tamam: kick bu tuşta.');midiUI();return;
+  }
+  var m=note-MD.base+36,g=GM[m];
+  if(g){
+    var el=quiz?$('#v-ders .k[data-m="'+m+'"]'):null;
+    if(quiz&&el){if(c&&SND[g[2]])SND[g[2]](c.currentTime+0.002,0.85);quizKey(m,el);}
+    else{tap(g[2],ev,0.3+vel/127*0.75,'midi');if(!INS[g[2]])lightKey(m,'R');}
+  }
+  if(!MD.quiet){MD.quiet=1;setTimeout(function(){MD.quiet=0;midiUI();},350);}
+}
+window.__ble=function(arr){var out=[];bleParse(new DataView(new Uint8Array(arr).buffer),function(a,b,c){out.push([a,b,c]);});return out;};
+window.__midi=function(note,vel){midiNote(note,vel||100,null);};
+window.__spk=spk;
+/* çalarken ekran kararmasın */
+var WL=null,WLq=false,WLbad=0;
+function wakeSync(){
+  var want=VP.playing||!!MD.dev||MD.n>0;
+  try{
+    if(want&&!WL&&!WLq&&WLbad<2&&navigator.wakeLock&&!document.hidden){
+      WLq=true;
+      navigator.wakeLock.request('screen').then(function(l){
+        WLq=false;WL=l;
+        l.addEventListener('release',function(){if(WL===l)WL=null;});
+        wakeSync();
+      },function(){WLq=false;WLbad++;});
+    }else if(!want&&WL){var l=WL;WL=null;l.release().catch(function(){});}
+  }catch(e){WLq=false;}
+}
+
+/* ---------- ders ekranı: videolu oynatıcı ---------- */
+var cur=null,LS={mode:'along',hand:'B',bpm:80,loop:false,grids:{},last:null},quiz=null;
+var VP={segs:[],i:0,playing:false,started:false,ended:false,token:0,waitRes:null};
+var LN={cv:null,ctx:null,w:0,h:0};
+var ICON_PAUSE='<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="3" width="4.5" height="14" rx="1"/><rect x="11.5" y="3" width="4.5" height="14" rx="1"/></svg>';
+var ICON_PREV='<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4" width="2.5" height="12"/><path d="M17 4L7 10l10 6z"/></svg>';
+var ICON_NEXT='<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="14.5" y="4" width="2.5" height="12"/><path d="M3 4l10 6-10 6z"/></svg>';
+var KEYSAY={36:['Kick','en soldaki Do tuşu','sol el orta parmak'],38:['Trampet','Re tuşu','sol el işaret parmağı'],40:['İkinci trampet','Mi tuşu','sol el başparmak'],37:['Çember','en baştaki siyah tuş, Do♯','sol el işaret parmağı'],39:['Alkış','ikinci siyah tuş, Re♯','sol el işaret parmağı'],42:['Kapalı hi-hat','üçlü siyah grubun ilk tuşu, Fa♯','sağ el işaret parmağı'],44:['Pedal hi-hat','üçlü siyah grubun ortası, Sol♯','sağ el orta parmak'],46:['Açık hi-hat','üçlü siyah grubun sonu, La♯','sağ el yüzük parmağı'],49:['Crash zili','ikinci oktavın Do♯ tuşu','sağ el serçe parmak'],51:['Ride zili','ikinci oktavın Re♯ tuşu','sağ el yüzük ya da serçe parmak'],43:['Tom 3, kalın tom','Sol tuşu','fill’lerde iki el sırayla'],47:['Tom 2, orta tom','Si tuşu','fill’lerde iki el sırayla'],50:['Tom 1, ince tom','ikinci oktavın Re tuşu','fill’lerde iki el sırayla']};
+var RESMSG=['Henüz oturmadı. Tempoyu 10 düşür ve yavaş gösterimi bir kez daha izle.','Oturmaya başladı. Tempoyu biraz düşür, elleri ayrı çalış.','İyi gidiyor. Aynı tempoda bir tur daha çal, sonra hızlan.','Çok temiz. Tempoyu 5 artırıp bir tur daha çal.'];
+var NOTAP='Bu turda vuruş algılanmadı. Org’unda çaldıysan sorun yok; puan için klavyeni bağla ya da ekrandaki tuşlara dokun.';
+var FIRST={};
+LL.forEach(function(l){if(!l.parts||l.m<1)return;for(var k in l.parts)for(var r in l.parts[k].rows)if(!FIRST[r])FIRST[r]=l.id;});
+function pname(les,k){return (les.pn&&les.pn[k])||'Ritim';}
+function usedIns(les){
+  var u=[],k,r;
+  for(k in les.parts)for(r in les.parts[k].rows)if(u.indexOf(r)<0)u.push(r);
+  u.sort(function(a,b){return INS[a].m-INS[b].m;});
+  return u;
+}
+function keyLine(m){
+  var a=KEYSAY[m];
+  return a?('<b>'+a[0]+':</b> '+a[1]+'. '+a[2].charAt(0).toLocaleUpperCase('tr')+a[2].slice(1)+'.'):GM[m][1];
+}
+function handOf(m){var g=GM[m],ins=g&&INS[g[2]];return ins?ins.h:'R';}
+/* dersin "video" bölümleri: anlatım, tuşlar, usul, yavaş gösterim, ipuçları, tempoda gösterim, sıra sende */
+function buildSegs(les){
+  var segs=[{k:'say',t:'Anlatım',lines:['<b>Ders '+les.no+'.</b> '+les.t+'.',les.g].concat(les.p||[])}];
+  if(les.tour) segs.push({k:'keys',t:'Tuşlar',lines:les.tour.map(keyLine),keys:les.tour.map(function(m){return [m];})});
+  if(!les.parts){
+    if(les.tips&&les.tips.length) segs.push({k:'say',t:'İpuçları',lines:les.tips});
+    return segs;
+  }
+  var used=usedIns(les),fresh=used.filter(function(id){return FIRST[id]===les.id;}),old=used.filter(function(id){return FIRST[id]!==les.id;});
+  var first=les.parts[les.seq[0]],n=les.seq.length,kl=[],kk=[];
+  fresh.forEach(function(id){kl.push(keyLine(INS[id].m));kk.push([INS[id].m]);});
+  if(old.length){
+    kl.push((fresh.length?'Önceki derslerden bildiğin tuşlar: ':'Bu derste kullanacağın tuşlar: ')+old.map(function(id){return INS[id].n;}).join(', ')+'.');
+    kk.push(old.map(function(id){return INS[id].m;}));
+  }
+  segs.push({k:'keys',t:'Tuşlar',lines:kl,keys:kk});
+  var short=first.steps<=6,names=[];
+  les.seq.forEach(function(q){names.push(pname(les,q).replace(/ · /g,', '));});
+  if(first.dum) segs.push({k:'usul',t:'Usul',lines:['Önce usulün iskeletini darbukayla dinle: '+dumText(first)+'.'],cap:'Usul: <b>'+dumText(first)+'</b>',loops:short?6:4});
+  var slow=les.m<=1?'Şimdi yavaş tempoda izle. Kırmızı notalar sol el, mavi notalar sağ el. Nota sarı çizgiye değdiği anda tuşa basılır.':'Yavaş tempoda izle.';
+  if(n>1&&n<=4) slow='Yavaş tempoda izle. Ölçülerin sırası: '+names.join('; ')+'.';
+  else if(n>4) slow='Yavaş tempoda izle. '+NUM[n].charAt(0).toLocaleUpperCase('tr')+NUM[n].slice(1)+' ölçülük bir form; hangi ölçüde olduğun videonun üstünde yazar.';
+  segs.push({k:'demo',t:'Yavaş gösterim',f:0.7,lines:[slow],cap:'Yavaş gösterim: kırmızı sol el, mavi sağ el.',loops:n>1?1:(short?6:4)});
+  if(les.tips&&les.tips.length) segs.push({k:'say',t:'İpuçları',lines:les.tips});
+  segs.push({k:'demo',t:'Tempoda',f:1,lines:['Şimdi dersin temposunda.'],cap:'Dersin temposunda.',loops:n>4?1:(n>1?2:(short?8:4))});
+  segs.push({k:'you',t:'Sıra sende',lines:[les.m<=1?'Sıra sende. Sayımdan sonra benimle birlikte çal. Klavyen bağlı değilse ekrandaki tuşlara ya da pedlere dokun.':'Sıra sende. Sayımdan sonra çal.'],cap:'Sıra sende: sayımdan sonra çal.'});
+  return segs;
+}
+function showLesson(id){
+  var les=LES[id],v=$('#v-ders'),idx=LL.indexOf(les),nx=LL[idx+1];
+  cur=les;quiz=null;S.last=id;save();
+  LS.mode='along';LS.hand='B';LS.loop=false;LS.bpm=S.bpm[id]||les.bpm||80;
+  VP.token++;VP.segs=buildSegs(les);VP.i=0;VP.playing=false;VP.started=false;VP.ended=false;VP.waitRes=null;
+  var hasP=!!les.parts,first=hasP?les.parts[les.seq[0]]:null,used=null,k,r;
+  if(hasP){used={};for(k in les.parts)for(r in les.parts[k].rows)used[INS[r].m]=1;}
+  else if(les.tour){used={};les.tour.forEach(function(m){used[m]=1;});}
+  var voiceChk='<label class="chk"><input type="checkbox" id="cVoice"'+(S.voice!==false?' checked':'')+'> Sesli anlatım</label>';
+  var h='<p class="crumb"><a href="#dersler">‹ Dersler</a><span>Bölüm '+les.m+' · '+MODS[les.m].t+'</span></p>'+
+    '<header class="lh">'+(les.sig?'<div class="ts" aria-label="'+les.sig[0]+' bölü '+les.sig[1]+'"><b>'+les.sig[0]+'</b><b>'+les.sig[1]+'</b></div>':'')+
+    '<div><p class="eyebrow">Ders '+les.no+'</p><h1>'+les.t+'</h1></div></header>';
+  h+='<section class="vp'+(hasP?'':(les.tour?' nolane':' nolane txt'))+'" id="vp" aria-label="Ders videosu">'+
+    '<div class="vtop"><p><b id="vChap"></b><span id="vSub"></span></p>'+
+    (VP.segs.length>1?'<button id="vPrev" aria-label="Önceki bölüm">'+ICON_PREV+'</button><button id="vNext" aria-label="Sonraki bölüm">'+ICON_NEXT+'</button>':'')+'</div>'+
+    (hasP?'<div class="vcount" id="vCount" aria-hidden="true">'+first.group.map(function(g,i){return '<i style="flex:'+g+'">'+(i+1)+'</i>';}).join('')+'</div>':'')+
+    '<div class="vkb"><div class="vlane"><canvas id="lane"></canvas><div class="vbig" id="vBig"></div>'+
+    '<button class="vstart" id="vStart" aria-label="Dersi oynat"><span>'+ICON_PLAY+'</span></button></div>'+
+    kbHTML(36,52,{used:used,fingers:les.m<=1})+
+    '<div class="zones"><span class="L" style="left:0;width:30%">SOL EL</span><span class="R" style="left:30%;width:40%">SAĞ EL</span></div></div>'+
+    '<p class="vcap" id="vCap" aria-live="polite"></p>'+
+    '<ol class="vch" id="vChips" aria-label="Video bölümleri"'+(VP.segs.length>1?'':' hidden')+'>'+VP.segs.map(function(s,i){return '<li><button data-seg="'+i+'">'+(i+1)+' · '+s.t+'</button></li>';}).join('')+'</ol></section>';
+  if(les.w==='quiz') h+='<div class="quiz" id="quiz"><p id="qText">Videodan sonra dene: program sekiz tuş sorar. Yukarıdaki klavyeden ya da bağladığın klavyeden yanıtla.</p><button class="btn pri" id="qBtn">Alıştırmayı başlat</button></div>';
+  if(hasP){
+    var pads=usedIns(les);
+    h+='<section class="prac"><h2>Sıra sende ayarları</h2>'+
+      '<div class="seg" id="segMode" role="group" aria-label="Eşlik"><button data-v="along" class="on"><b>Birlikte</b><span>Program da çalar</span></button><button data-v="solo"><b>Tek başına</b><span>Yalnız metronom</span></button></div>'+
+      '<div class="row2"><div class="seg sm" id="segHand" role="group" aria-label="Hangi el"><button data-v="B" class="on">İki el</button><button data-v="L">Sol el</button><button data-v="R">Sağ el</button></div>'+
+      '<label class="chk"><input type="checkbox" id="cMet"'+(S.metro?' checked':'')+'> Metronom</label>'+
+      '<label class="chk"><input type="checkbox" id="cLoop"> Durmadan tekrarla (puansız)</label>'+voiceChk+'</div>'+
+      '<p style="margin-top:10px"><button class="btn pri" id="bYou">Yalnız “Sıra sende”yi başlat</button></p>'+
+      midiBoxHTML()+
+      '<div class="pads" id="pads">'+pads.map(function(pid){var ins=INS[pid];return '<button class="pad '+ins.h+'" data-i="'+pid+'"><b>'+ins.n+'</b><span>'+noteName(ins.m)+'</span><kbd>'+PADKEY[pid]+'</kbd></button>';}).join('')+'</div>'+
+      '<div class="meter" aria-hidden="true"><span>erken</span><div class="trk"><i id="mDot"></i></div><span>geç</span></div>'+
+      '<div class="res" id="res" hidden></div></section>';
+  }else{
+    h+='<section class="prac"><div class="row2">'+voiceChk+'</div>'+midiBoxHTML()+'</section>';
+  }
+  h+='<details class="notes"><summary>Ders notu'+(hasP?' ve nota ızgarası':'')+'</summary><div class="in">';
+  h+='<div class="prose"><p><b>'+les.g+'</b></p>'+(les.p||[]).map(function(x){return '<p>'+x+'</p>';}).join('')+'</div>';
+  if(hasP){
+    var keys=[];les.seq.forEach(function(q){if(keys.indexOf(q)<0)keys.push(q);});
+    if(les.seq.length>1) h+='<ol class="form" id="form" aria-label="Ölçü sırası">'+les.seq.map(function(q,i){return '<li data-b="'+i+'"><i>'+(i+1)+'</i>'+pname(les,q)+'</li>';}).join('')+'</ol>';
+    keys.forEach(function(q){h+='<figure class="gf">'+(keys.length>1?'<figcaption>'+pname(les,q)+'</figcaption>':'')+gridHTML(les,q)+'</figure>';});
+    h+='<p class="legend"><span><i class="lg L"></i>sol el</span><span><i class="lg R"></i>sağ el</span><span><i class="lg gh"></i>hafif</span><span><i class="lg ac"></i>vurgulu</span></p>';
+  }
+  if(les.tips) h+='<section class="tips"><h2>İpuçları</h2><ul>'+les.tips.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></section>';
+  h+='</div></details>';
+  if(les.songs){
+    var sg=SG[les.songs];
+    h+='<section class="sbox"><h2>Bu ritimle eşlik edebileceğin eserler</h2><ul>'+sg.s.map(function(x){return '<li>'+x[0]+' <span>'+x[1]+'</span></li>';}).join('')+
+      '<li><a href="#sarkilar">Bütün şarkı rehberi ›</a></li></ul></section>';
+  }
+  h+='<div class="lfoot"><button class="btn" id="bDone"></button>'+(nx?'<a class="btn pri" href="#ders-'+nx.id+'">Sonraki: '+nx.no+' ›</a>':'<a class="btn pri" href="#dersler">Derslere dön</a>')+'</div>';
+  h+='<div class="bar" id="bar"><button class="play" id="bPlay"></button>'+
+    (hasP?'<div class="tempo"><button id="bMinus" aria-label="Tempoyu 5 azalt">−</button><div class="bpm"><b id="bBpm"></b><span>'+unitTxt(les)+' tempo</span></div><button id="bPlus" aria-label="Tempoyu 5 artır">+</button></div>'+
+    '<input id="bRange" type="range" min="30" max="240" step="1" aria-label="Tempo">':'')+'<div class="stat" id="bStat"></div></div>';
+  v.innerHTML=h;
+  LS.grids=indexGrids(v);LS.last=null;
+  setDone();cap(les.g);
+  if(hasP){setBpm(LS.bpm,true);applyHand();}
+  laneInit();drawIdle();vpUI();midiUI();narPreload(les);
+}
+function setDone(){var b=$('#bDone');if(b&&cur)b.textContent=S.done[cur.id]?'✓ Tamamlandı (geri al)':'Tamamlandı olarak işaretle';}
+function segBpm(){
+  var sg=VP.segs[VP.i],f=sg&&sg.k==='demo'?sg.f:(sg&&sg.k==='usul'?0.85:1);
+  return Math.max(30,Math.round(LS.bpm*f));
+}
+function setBpm(v,quiet){
+  LS.bpm=clamp(Math.round(v),30,240);
+  var b=$('#bBpm');if(b)b.textContent=LS.bpm;
+  var r=$('#bRange');if(r&&+r.value!==LS.bpm)r.value=LS.bpm;
+  if(!quiet&&cur){S.bpm[cur.id]=LS.bpm;save();}
+  if(PL.on&&PL.les===cur&&PL.ui===LU){PL.bpm=segBpm();subInfo();}
+  else{drawIdle();setStat();}
+}
+function setStat(txt){
+  var s=$('#bStat');if(!s||!cur) return;
+  if(txt){s.textContent=txt;return;}
+  if(!cur.parts){s.textContent='';return;}
+  s.textContent=LS.bpm>=cur.tg?'Hedef tempodasın ('+cur.tg+')':'Hedef '+unitTxt(cur)+' '+cur.tg;
+}
+function subInfo(extra){
+  var el=$('#vSub'),a=[];if(!el||!cur) return;
+  if(extra!==undefined) LS.extra=extra;
+  if(PL.on&&PL.ui===LU&&cur.parts) a.push('tempo '+PL.bpm);
+  if(PL.on&&PL.ui===LU&&LS.extra) a.push(LS.extra);
+  if(MD.dev||MD.n) a.push('klavye bağlı');
+  el.textContent=a.join(' · ');
+}
+function applyHand(){
+  $$('#v-ders .c.n').forEach(function(c){
+    var mine=LS.hand==='B'||c.classList.contains(LS.hand);
+    c.classList.toggle('x',!mine);
+  });
+}
+/* düşen notalar */
+function laneInit(){
+  var cv=$('#lane');LN.cv=cv;LN.ctx=null;if(!cv) return;
+  var r=cv.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
+  LN.w=r.width;LN.h=r.height;if(!r.width||!r.height) return;
+  cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);
+  LN.ctx=cv.getContext('2d');if(LN.ctx)LN.ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+var LWH=[36,38,40,41,43,45,47,48,50,52];
+function keyGeo(m){
+  var ww=1/LWH.length;
+  if(isBlack(m)) return {x:LWH.indexOf(m+1)*ww,w:ww*0.62};
+  return {x:(LWH.indexOf(m)+0.5)*ww,w:ww};
+}
+function rrect(c,x,y,w,h,r){
+  c.beginPath();
+  if(c.roundRect){c.roundRect(x,y,w,h,r);return;}
+  c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();
+}
+function drawLane(evs,now,hor){
+  var c=LN.ctx;if(!c) return;
+  var W=LN.w,H=LN.h,base=H-4,i,j,ev,y,h,g,nw,nh;
+  c.clearRect(0,0,W,H);
+  for(i=0;i<evs.length;i++){
+    ev=evs[i];y=base-((ev.t-now)/hor)*base;
+    if(y<-16||y>H+16) continue;
+    if(ev.gi>=0){c.fillStyle=ev.gi===0?'rgba(233,238,242,.34)':'rgba(233,238,242,.14)';c.fillRect(0,Math.round(y)-1,W,1);}
+    if(ev.lab&&ev.lab!=='·'){
+      c.fillStyle=ev.gi>=0?'rgba(233,238,242,.95)':'rgba(151,165,177,.8)';
+      c.font=(ev.gi>=0?'700 12px':'500 10px')+' sans-serif';c.textAlign='right';c.fillText(ev.lab,W-5,y-4);
+    }
+    for(j=0;j<ev.hits.length;j++){
+      h=ev.hits[j];g=keyGeo(h.m);nw=Math.max(10,g.w*W*0.76);nh=h.gh?7:13;
+      c.globalAlpha=(LS.hand!=='B'&&h.hand!==LS.hand)?0.28:1;
+      c.fillStyle=h.hand==='L'?'#FF7E61':'#63B6F2';
+      rrect(c,g.x*W-nw/2,y-nh,nw,nh,h.hand==='L'?nh/2:2.5);c.fill();
+      if(h.ac){c.strokeStyle='#FFFFFF';c.lineWidth=2;c.stroke();}
+      c.globalAlpha=1;
+    }
+  }
+  c.fillStyle='#F2B632';c.fillRect(0,base,W,4);
+}
+function drawIdle(){
+  if(!LN.ctx) return;
+  if(!cur||!cur.parts){LN.ctx.clearRect(0,0,LN.w,LN.h);return;}
+  var p=cur.parts[cur.seq[0]],bd=barDur(cur,LS.bpm),sd=bd/p.steps,evs=[],s;
+  for(s=0;s<p.steps;s++) evs.push({t:(s+0.6)*sd,gi:p.gs[s],lab:p.cnt[s],hits:stepHits(p,s,false)});
+  drawLane(evs,0,bd+sd*0.8);
+}
+var LU={
+  step:function(ev){
+    var i,e;
+    if(ev.gi>=0) $$('#vCount i').forEach(function(p,j){p.classList.toggle('on',j===ev.gi);});
+    if(ev.cnt){if(ev.count)big(String(ev.count),380);return;}
+    if(LS.last) for(i=0;i<LS.last.length;i++) LS.last[i].classList.remove('now');
+    var g=LS.grids[ev.key];
+    if(g){
+      var col=g.cols[ev.step]||[];
+      for(i=0;i<col.length;i++) col[i].classList.add('now');
+      LS.last=col;
+      var n=g.cols.length,a=g.cols[(ev.step+(n>>1))%n]||[];
+      for(i=0;i<a.length;i++) a[i].classList.remove('m-p','m-g','m-o','m-m');
+    }
+    if(ev.first){
+      $$('#form li').forEach(function(li,j){li.classList.toggle('on',j===ev.bar);});
+      subInfo(cur.seq.length>1?('ölçü '+(ev.bar+1)+' / '+cur.seq.length+' · '+pname(cur,ev.key)):'');
+    }
+    for(i=0;i<ev.hits.length;i++){e=ev.hits[i];lightKey(e.m,e.hand);if(e.dm)big(e.dm,240);}
+  },
+  mark:function(e,gr,off){
+    var g=LS.grids[e.key],c=g&&g.cell[e.row]&&g.cell[e.row][e.step];
+    if(c){c.classList.remove('m-p','m-g','m-o','m-m');c.classList.add('m-'+gr);}
+    if(gr!=='m'){
+      var d=$('#mDot');if(d){d.style.left=(50+clamp(off/0.12,-1,1)*50)+'%';d.style.opacity='1';d.style.background=gr==='o'?'var(--brassF)':'var(--ok)';}
+    }
+  },
+  clear:function(){
+    if(LS.last) for(var i=0;i<LS.last.length;i++) LS.last[i].classList.remove('now');
+    LS.last=null;
+    $$('#form li.on').forEach(function(li){li.classList.remove('on');});
+    $$('#vCount i.on').forEach(function(p){p.classList.remove('on');});
+    drawIdle();subInfo('');
+  },
+  state:function(on){if(!on)setStat();},
+  draw:function(now){
+    if(!LN.ctx||!cur||PL.les!==cur) return;
+    var hor=clamp(barDur(cur,PL.bpm),1.3,2.8);
+    drawLane(PL.vis.concat(future(hor)),now,hor);
+  },
+  result:function(r){
+    var el=$('#res');if(!el) return;
+    var msg=RESMSG[r.stars];LS.res=r;
+    el.innerHTML='<p class="st" aria-label="'+r.stars+' yıldız">'+'★★★'.slice(0,r.stars)+'☆☆☆'.slice(0,3-r.stars)+'</p>'+
+      '<p><b>İsabet %'+Math.round(r.acc*100)+'</b> · tam '+r.sc.p+' · yakın '+(r.sc.g+r.sc.o)+' · kaçan '+r.sc.m+' · fazladan '+r.sc.x+'</p><p>'+msg+'</p>';
+    el.hidden=false;setDone();
+    cap('<b>'+'★★★'.slice(0,r.stars)+'☆☆☆'.slice(0,3-r.stars)+' İsabet %'+Math.round(r.acc*100)+'.</b> '+msg);
+  }
+};
+/* video akışı */
+function vpUI(){
+  var sg=VP.segs[VP.i]||VP.segs[0],b=$('#bPlay'),st=$('#vStart'),ch=$('#vChap');
+  if(ch&&sg) ch.textContent=(VP.i+1)+' / '+VP.segs.length+' · '+sg.t;
+  $$('#vChips button').forEach(function(x,i){x.classList.toggle('on',i===VP.i&&VP.started);x.classList.toggle('dn',i<VP.i);});
+  var on=$('#vChips button.on'),ol=$('#vChips');
+  if(on&&ol) ol.scrollLeft=on.parentNode.offsetLeft-ol.clientWidth/2+on.offsetWidth/2;
+  if(b){b.classList.toggle('on',VP.playing);b.innerHTML=VP.playing?ICON_PAUSE+'<span>Duraklat</span>':ICON_PLAY+'<span>'+(VP.ended?'Tekrar':(VP.started?'Devam':'Oynat'))+'</span>';}
+  if(st){st.hidden=VP.playing;st.setAttribute('aria-label',VP.ended?'Son bölümü tekrar oynat':(VP.started?'Devam et':'Dersi oynat'));}
+  if(!PL.on) setStat(VP.playing&&sg?sg.t:'');
+  wakeSync();
+}
+function clearShow(){
+  VP.fk=(VP.fk||0)+1;
+  $$('#v-ders .k.show').forEach(function(k){k.classList.remove('show','L','R');});
+}
+function showKey(m){
+  var c=AU.ctx,g=GM[m];
+  if(c&&g&&SND[g[2]]) SND[g[2]](c.currentTime+0.01,0.85);
+  $$('#v-ders .k[data-m="'+m+'"]').forEach(function(k){k.classList.remove('L','R');k.classList.add('show',handOf(m));});
+}
+async function flashKeys(list,tok){
+  var my=VP.fk;
+  for(var i=0;i<list.length;i++){
+    if(tok!==VP.token||my!==VP.fk)return;
+    showKey(list[i]);
+    if(i<list.length-1) await wait(520,tok);
+  }
+}
+function engineRun(opt){
+  return new Promise(function(res){
+    VP.waitRes=res;opt.ui=LU;
+    opt.onEnd=function(){if(VP.waitRes===res){VP.waitRes=null;res();}};
+    if(!start(cur,opt)){VP.waitRes=null;res();}
+    else{subInfo('');setStat(VP.segs[VP.i]?VP.segs[VP.i].t:'');}
+  });
+}
+async function runSeg(sg,tok){
+  big('');
+  if(sg.k==='say'){await sayLines(sg.lines,null,tok);return;}
+  if(sg.k==='keys'){
+    await sayLines(sg.lines,function(j){clearShow();if(sg.keys[j])flashKeys(sg.keys[j],tok);},tok);
+    if(tok===VP.token){await wait(700,tok);clearShow();}
+    return;
+  }
+  big(sg.t,1100);
+  if(sg.lines&&sg.lines.length) await sayLines(sg.lines,null,tok);
+  if(tok!==VP.token||!cur||!cur.parts) return;
+  cap(sg.k==='you'&&LS.loop?'Sıra sende: sen durdurana kadar tekrar eder; bu modda puan verilmez.':(sg.cap||''));
+  var reps=cur.seq.length>=8?1:(cur.seq.length>=4?2:4);
+  if(sg.k==='usul') await engineRun({bpm:segBpm(),mode:'listen',metro:false,cin:false,dum:true,fixed:true,max:sg.loops});
+  else if(sg.k==='demo') await engineRun({bpm:segBpm(),mode:'listen',metro:true,cin:true,fixed:true,max:sg.loops});
+  else if(sg.k==='you'){
+    var r=$('#res'),capNow;if(r)r.hidden=true;
+    LS.res=null;
+    await engineRun({bpm:LS.bpm,mode:LS.mode,hand:LS.hand,metro:S.metro,cin:true,fixed:!LS.loop,max:LS.loop?Infinity:reps,reps:reps});
+    if(tok!==VP.token) return;
+    capNow=$('#vCap')?$('#vCap').innerHTML:'';
+    if(LS.res){await sayLines([RESMSG[LS.res.stars]],null,tok);if(tok===VP.token)cap(capNow);}
+    else if(!LS.notap){LS.notap=true;await sayLines([NOTAP],null,tok);}
+    else cap(NOTAP);
+  }
+}
+async function runFrom(i){
+  if(!cur||!VP.segs.length) return;
+  var tok=++VP.token,les=cur;
+  if(VP.waitRes){var w=VP.waitRes;VP.waitRes=null;w();}
+  stopSpeech();stop();clearShow();actx();
+  VP.playing=true;VP.started=true;VP.ended=false;
+  for(VP.i=clamp(i,0,VP.segs.length-1);VP.i<VP.segs.length;VP.i++){
+    vpUI();
+    await runSeg(VP.segs[VP.i],tok);
+    if(tok!==VP.token) return;
+  }
+  VP.i=VP.segs.length-1;VP.playing=false;VP.ended=true;big('');
+  if(!les.parts&&!S.done[les.id]){S.done[les.id]=1;save();setDone();}
+  vpUI();
+}
+function pauseVideo(){
+  VP.token++;VP.playing=false;
+  if(VP.waitRes){var w=VP.waitRes;VP.waitRes=null;w();}
+  stopSpeech();stop();big('');clearShow();vpUI();
+}
+function focusStage(){
+  var vp=$('#vp');if(!vp) return;
+  var r=vp.getBoundingClientRect();
+  if(r.top>64||r.top<0) window.scrollTo(0,Math.max(0,(window.pageYOffset||0)+r.top-52));
+}
+function togglePlay(){
+  if(VP.playing){pauseVideo();return;}
+  if(!VP.started) focusStage();
+  runFrom(VP.i);
+}
+function youIndex(){for(var i=0;i<VP.segs.length;i++)if(VP.segs[i].k==='you')return i;return -1;}
+function restartYou(){
+  var sg=VP.segs[VP.i];
+  if(VP.playing&&sg&&sg.k==='you') runFrom(VP.i);
+}
+
+/* tuş bulma alıştırması */
+var QKEYS=[36,38,40,42,44,46,49,43,47,50,51,37];
+function quizNext(){
+  if(quiz.i>=8){$('#qText').textContent='Bitti: 8 sorudan '+quiz.ok+' doğru.'+(quiz.ok>=7?' Tuşlar yerine oturmuş.':' Bir tur daha dene.');$('#qBtn').hidden=false;$('#qBtn').textContent='Tekrar başlat';if(quiz.ok>=7&&cur&&!S.done[cur.id]){S.done[cur.id]=1;save();setDone();}quiz=null;return;}
+  var m;do{m=QKEYS[Math.floor(Math.random()*QKEYS.length)];}while(m===quiz.m);
+  quiz.m=m;quiz.i++;quiz.try=0;
+  $('#qText').innerHTML='Soru '+quiz.i+' / 8 · <b>'+GM[m][1]+'</b> hangi tuşta?';
+}
+function quizKey(m,el){
+  if(m===quiz.m){
+    el.classList.add('good');setTimeout(function(){el.classList.remove('good');},350);
+    if(quiz.try===0) quiz.ok++;
+    setTimeout(function(){if(quiz)quizNext();},420);
+  }else{
+    quiz.try++;el.classList.add('wrong');setTimeout(function(){el.classList.remove('wrong');},350);
+    if(quiz.try>=2){var k=$('#v-ders .k[data-m="'+quiz.m+'"]');if(k){k.classList.add('good');setTimeout(function(){k.classList.remove('good');},700);}}
+  }
+}
+
+/* ---------- ritim kütüphanesi ---------- */
+var LIBF=['Tümü','4/4','2/4','3/4','6/8','5/8','7/8','9/8','10/8','Atak','Fill'],libF='Tümü',libOn=null;
+function libMatch(l,f){
+  if(f==='Tümü') return true;
+  if(f==='Atak') return l.m===6;
+  if(f==='Fill') return l.m===7;
+  if(l.m>=6) return false;
+  if(f==='6/8') return l.sig[1]===8&&(l.sig[0]===6||l.sig[0]===12);
+  if(f==='9/8') return l.sig[0]===9;
+  return (l.sig[0]+'/'+l.sig[1])===f;
+}
+function renderLib(){
+  $('#libChips').innerHTML=LIBF.map(function(f){return '<button data-f="'+f+'"'+(f===libF?' class="on" aria-pressed="true"':' aria-pressed="false"')+'>'+f+'</button>';}).join('');
+  var items=LL.filter(function(l){return l.parts&&l.m>=1&&l.m<=7&&libMatch(l,libF);});
+  $('#libList').innerHTML=items.map(function(l){
+    var p=l.parts[l.seq[0]],dt=dumText(p),on=libOn===l.id;
+    return '<li class="lib"><button class="pv'+(on?' on':'')+'" data-id="'+l.id+'" aria-label="'+(on?'Durdur':'Dinle')+': '+l.t+'">'+(on?ICON_STOP:ICON_PLAY)+'</button>'+
+      '<a href="#ders-'+l.id+'"><b>'+l.t+'</b><span>'+l.no+' · '+l.sig[0]+'/'+l.sig[1]+' · '+(dt||l.g)+'</span></a></li>';
+  }).join('')||'<li class="lib" style="display:block;color:var(--mute)">Bu ölçüde kalıp yok.</li>';
+}
+var LBU={state:function(on){if(!on)libOn=null;renderLib();}};
+
+/* ---------- şarkılar ---------- */
+var SONGF=['Tümü','4/4','2/4','3/4','6/8','5/8','7/8','9/8','10/8'],songF='Tümü';
+function renderSongs(){
+  $('#quick').innerHTML=QUICK.map(function(q){var l=LES[q[1]];return '<a href="#ders-'+l.id+'"><b>'+q[0]+'</b> › '+l.no+' '+l.t+'</a>';}).join('');
+  $('#songChips').innerHTML=SONGF.map(function(f){return '<button data-f="'+f+'"'+(f===songF?' class="on" aria-pressed="true"':' aria-pressed="false"')+'>'+f+'</button>';}).join('');
+  $('#songList').innerHTML=SONGS.filter(function(g){return songF==='Tümü'||g.sig===songF;}).map(function(g){
+    var sp=g.sig.split('/');
+    return '<section class="sgp"><header><div class="ts"><b>'+sp[0]+'</b><b>'+sp[1]+'</b></div><div><h3>'+g.t+'</h3><p>Olağan tempo '+g.tempo+'</p></div></header>'+
+      '<ul>'+g.s.map(function(x){return '<li>'+x[0]+'<span>'+x[1]+'</span></li>';}).join('')+'</ul>'+
+      (g.note?'<p class="note">'+g.note+'</p>':'')+
+      '<div class="acts">'+g.les.map(function(id){var l=LES[id];return '<a href="#ders-'+id+'">'+l.no+' '+l.t+' ›</a>';}).join('')+'</div></section>';
+  }).join('');
+}
+
+/* ---------- araçlar ---------- */
+var toolsReady=false,taps=[],metOn=false;
+var METS={'4/4':[[4,4],2,[1,1,1,1]],'3/4':[[3,4],2,[1,1,1]],'2/4':[[2,4],2,[1,1]],'6/8':[[6,8],3,[3,3]],'5/8':[[5,8],2,[2,3]],'7/8a':[[7,8],2,[3,2,2]],'7/8b':[[7,8],2,[2,2,3]],'9/8':[[9,8],2,[2,2,2,3]],'10/8':[[10,8],2,[3,2,2,3]]};
+function metLesson(){
+  var d=METS[$('#metSig').value],steps=d[2].reduce(function(a,b){return a+b;},0);
+  var les={id:'_met',sig:d[0],bu:d[1],parts:{A:P(steps,d[2],{})},seq:['A']};
+  prepLesson(les);return les;
+}
+var MTU={
+  step:function(ev){if(ev.count||ev.gi<0) return;$$('#metPills i').forEach(function(p,i){p.classList.toggle('on',i===ev.gi);});},
+  state:function(on){metOn=on;$('#metBtn').textContent=on?'Durdur':'Başlat';if(!on)$$('#metPills i').forEach(function(p){p.classList.remove('on');});}
+};
+function metPills(){var d=METS[$('#metSig').value];$('#metPills').innerHTML=d[2].map(function(g){return '<i style="flex:'+g+'"></i>';}).join('');}
+function metStart(){
+  var les=metLesson(),bpm=clamp(+$('#metBpm').value||90,30,240);
+  metPills();
+  start(les,{bpm:bpm,mode:'listen',metro:true,sub:true,cin:false,ui:MTU});
+}
+function renderTools(){
+  if(toolsReady) return; toolsReady=true;
+  $('#mapKb').innerHTML=kbHTML(36,59,{});
+  $('#midiTool').innerHTML=midiBoxHTML();
+  $('#vsrc').value=S.vsrc==='dev'?'dev':'rec';
+  $('#vol').value=Math.round(S.vol*100);
+  metPills();midiUI();
+}
+
+/* ---------- yönlendirme ---------- */
+var VIEWS=['dersler','ritimler','sarkilar','araclar'];
+function route(){
+  var h=(location.hash||'#dersler').slice(1),v='dersler',id=null;
+  pauseVideo();libOn=null;
+  if(h.indexOf('ders-')===0&&LES[h.slice(5)]){v='ders';id=h.slice(5);}
+  else if(VIEWS.indexOf(h)>=0) v=h;
+  $$('.view').forEach(function(s){s.hidden=s.id!=='v-'+v;});
+  $$('.tabs a').forEach(function(a){
+    var on=a.getAttribute('data-v')===v||(v==='ders'&&a.getAttribute('data-v')==='dersler');
+    if(on) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current');
+  });
+  if(v==='ders') showLesson(id);
+  else{cur=null;if(v==='dersler')renderHome();else if(v==='ritimler')renderLib();else if(v==='sarkilar')renderSongs();else renderTools();}
+  var done=LL.filter(function(l){return S.done[l.id];}).length;
+  $('#prog').innerHTML='<b>'+done+'</b> / '+LL.length+' ders';
+  window.scrollTo(0,0);
+}
+
+/* ---------- olaylar ---------- */
+document.addEventListener('pointerdown',function(ev){
+  var k=ev.target.closest&&ev.target.closest('.k');
+  if(k){
+    ev.preventDefault();
+    var m=+k.getAttribute('data-m'),g=GM[m];
+    if(quiz&&k.closest('#v-ders')){var qc=actx();if(qc&&SND[g[2]])SND[g[2]](qc.currentTime+0.002,0.85);quizKey(m,k);return;}
+    if(INS[g[2]]) tap(g[2],ev);
+    else{var c=actx();if(c&&SND[g[2]]){SND[g[2]](c.currentTime+0.002,0.85);k.classList.add('lit','R');setTimeout(function(){k.classList.remove('lit','R');},130);}}
+    var info=$('#kinfo');if(info&&k.closest('#mapKb')) info.textContent=noteName(m)+' ('+(m<48?'1.':'2.')+' oktav) · '+g[1]+' · MIDI '+m;
+    return;
+  }
+  var p=ev.target.closest&&ev.target.closest('.pad');
+  if(p){ev.preventDefault();tap(p.getAttribute('data-i'),ev);}
+});
+document.addEventListener('pointerup',function(){if(AU.ctx&&AU.ctx.state!=='running')actx();});
+document.addEventListener('click',function(ev){
+  var t=ev.target,b=t.closest&&t.closest('button');
+  if(!b) return;
+  var id=b.id,act=b.getAttribute('data-act');
+  if(id==='bPlay'||id==='vStart'){togglePlay();return;}
+  if(id==='vPrev'){runFrom(VP.i-1);return;}
+  if(id==='vNext'){runFrom(VP.i+1);return;}
+  if(b.hasAttribute('data-seg')){runFrom(+b.getAttribute('data-seg'));return;}
+  if(id==='bYou'){
+    var yi=youIndex();
+    if(yi>=0){runFrom(yi);var vp=$('#vp');if(vp&&vp.scrollIntoView)vp.scrollIntoView({block:'start'});}
+    return;
+  }
+  if(act==='bt'){btConnect();return;}
+  if(act==='usb'){usbConnect();return;}
+  if(act==='map'){MD.learn=!MD.learn;MD.cand=null;midiUI();return;}
+  if(id==='bMinus'){setBpm(LS.bpm-5);return;}
+  if(id==='bPlus'){setBpm(LS.bpm+5);return;}
+  if(id==='bDone'){if(S.done[cur.id])delete S.done[cur.id];else S.done[cur.id]=1;save();setDone();return;}
+  if(id==='qBtn'){actx();if(VP.playing)pauseVideo();quiz={i:0,ok:0,m:0,try:0};b.hidden=true;quizNext();return;}
+  if(id==='metBtn'){if(metOn)stop();else metStart();return;}
+  if(id==='tapBtn') return;
+  if(id==='rst'){
+    if(b.getAttribute('data-arm')){S.done={};S.stars={};S.bpm={};S.last=null;S.lat=null;S.latM=null;save();b.removeAttribute('data-arm');b.textContent='İlerlemeyi sıfırla';$('#rstNote').textContent='Sıfırlandı.';route();}
+    else{b.setAttribute('data-arm','1');b.textContent='Emin misin? Tekrar dokun';$('#rstNote').textContent='Tamamlanan dersler ve yıldızlar silinir.';setTimeout(function(){b.removeAttribute('data-arm');b.textContent='İlerlemeyi sıfırla';},5000);}
+    return;
+  }
+  var seg=b.parentNode;
+  if(seg&&seg.id==='segMode'){LS.mode=b.getAttribute('data-v');$$('button',seg).forEach(function(x){x.classList.toggle('on',x===b);});restartYou();return;}
+  if(seg&&seg.id==='segHand'){LS.hand=b.getAttribute('data-v');$$('button',seg).forEach(function(x){x.classList.toggle('on',x===b);});applyHand();if(!PL.on)drawIdle();restartYou();return;}
+  if(seg&&seg.id==='libChips'){libF=b.getAttribute('data-f');renderLib();return;}
+  if(seg&&seg.id==='songChips'){songF=b.getAttribute('data-f');renderSongs();return;}
+  if(b.classList.contains('pv')){
+    var lid=b.getAttribute('data-id');
+    if(libOn===lid){stop();return;}
+    var l=LES[lid];stop();libOn=lid;
+    start(l,{bpm:Math.round((l.bpm+l.tg)/2),mode:'listen',metro:false,cin:false,ui:LBU});
+    return;
+  }
+});
+document.addEventListener('change',function(ev){
+  var t=ev.target,sg=VP.segs[VP.i];
+  if(t.id==='cMet'){S.metro=t.checked;save();if(PL.on&&PL.ui===LU&&sg&&sg.k==='you')PL.metro=t.checked;}
+  else if(t.id==='cLoop'){LS.loop=t.checked;restartYou();}
+  else if(t.id==='cVoice'){S.voice=t.checked;save();if(cur)narPreload(cur);if(VP.playing)runFrom(VP.i);}
+  else if(t.id==='vsrc'){S.vsrc=t.value;save();}
+  else if(t.getAttribute&&t.getAttribute('data-act')==='echo'){S.echo=t.checked;save();midiUI();}
+  else if(t.id==='metSig'){metPills();if(metOn)metStart();}
+  else if(t.id==='metBpm'){if(metOn)PL.bpm=clamp(+t.value||90,30,240);}
+});
+document.addEventListener('input',function(ev){
+  var t=ev.target;
+  if(t.id==='bRange') setBpm(+t.value);
+  else if(t.id==='vol'){S.vol=t.value/100;save();if(AU.out)AU.out.gain.value=S.vol;}
+});
+var tapBtn=$('#tapBtn');
+tapBtn.addEventListener('pointerdown',function(ev){
+  ev.preventDefault();
+  var c=actx();if(c)click(c.currentTime+0.002,false);
+  var now=performance.now();
+  if(taps.length&&now-taps[taps.length-1]>2500) taps=[];
+  taps.push(now);if(taps.length>9) taps.shift();
+  if(taps.length<4){$('#tapOut').textContent='–';$('#tapNote').textContent='♩ tempo. '+(4-taps.length)+' dokunuş daha.';return;}
+  var iv=(taps[taps.length-1]-taps[0])/(taps.length-1),mul=+$('#tapMul').value;
+  $('#tapOut').textContent=Math.round(60000/iv*mul);
+  $('#tapNote').textContent='♩ tempo. Org\'un ve dersin temposunu bu sayıya getir.';
+});
+document.addEventListener('keydown',function(ev){
+  if(ev.repeat||ev.metaKey||ev.ctrlKey||ev.altKey) return;
+  var tg=ev.target.tagName;
+  if(tg==='INPUT'||tg==='SELECT'||tg==='TEXTAREA') return;
+  if(ev.code==='Space'&&cur&&tg!=='BUTTON'&&tg!=='A'&&tg!=='SUMMARY'){ev.preventDefault();togglePlay();return;}
+  var id=CODEKEY[ev.code];
+  if(id&&cur) tap(id,ev);
+});
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden){if(VP.playing)pauseVideo();else stop();}
+  else wakeSync();
+});
+var rsT=0;
+window.addEventListener('resize',function(){
+  clearTimeout(rsT);
+  rsT=setTimeout(function(){if(cur){laneInit();if(!PL.on)drawIdle();}},150);
+});
+window.__dbg={PL:PL,VP:VP,MD:MD,TT:TT,AU:AU,INS:INS,LS:LS,S:S,NV:NV,hsh:hsh,extra:RESMSG.concat([NOTAP])};
+window.addEventListener('hashchange',route);
+route();
+})();
+</script>
+</body>
+</html>
